@@ -54,20 +54,42 @@ Currently developing the foundational LLM infrastructure and product manager com
 - Session-level and per-agent token accounting.
 - Model-specific API cost estimation.
 - Automated unit testing.
+- Schema-validated LLM function calling.
+- Controlled tool registration and dispatch.
+- Local development ticket creation, retrieval, assignment, and status management.
+- Bounded multi-step agent execution.
+- Explicit authorization for write operations.
+- Duplicate ticket prevention.
+- Requirement-to-ticket traceability and change impact detection.
+- Deterministic and mock-based automated testing.
 
 ## Current Architecture
 
 ```mermaid
 flowchart TD
-    U[User Application Description] --> PM[Product Manager]
+    U[User Objective] --> CLI[Terminal Interface]
+
+    CLI --> PM[Product Manager]
     PM --> LLM[OpenAI Responses API]
     LLM --> V[Pydantic Validation]
     V --> S[Conversation State]
-    S --> R[Validated Requirements]
-    S --> P[Persistent JSON Storage]
-    S -. Existing Requirements .-> PM
-    LLM --> T[Usage Tracker]
+    S --> P[Persistent Requirements JSON]
+
+    CLI --> AR[Agent Runner]
+    S --> AR
+    AR --> LLM
+    LLM --> AR
+
+    AR --> TR[Tool Registry]
+    TR --> TM[Ticket Manager]
+    TM --> TR
+    TR --> AR
+
+    S --> TR
+
+    LLM --> UT[Usage Tracker]
 ```
+
 
 The implementation separates LLM interaction, data validation, project state, and resource accounting into independent components.
 
