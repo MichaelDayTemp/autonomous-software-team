@@ -105,7 +105,7 @@ autonomous-software-team/
 Clone the repository and configure the Python environment.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/autonomous-software-team.git
+git clone https://github.com/MichaelDayTemp/autonomous-software-team.git
 cd autonomous-software-team
 
 python3 -m venv .venv
