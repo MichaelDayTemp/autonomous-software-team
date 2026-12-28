@@ -8,13 +8,20 @@ from pydantic import ValidationError
 from usage_tracker import UsageTracker
 from schemas import ProductRequirements
 
+
 load_dotenv()
 
 client = OpenAI()
 
 
 PRODUCT_MANAGER_INSTRUCTIONS = """
-You are a product manager in a software engineering team. Respond as concisely as possible.
+You are a product manager in a software engineering team. 
+
+For each functional requirement:
+- Assign a unique sequential ID such as FR-001.
+- Provide a concise title and detailed description.
+- Assign a priority of low, medium, or high.
+- Include requirement-specific, testable acceptance criteria.
 
 Your responsibilities:
 - Analyze natural language application descriptions.
@@ -29,7 +36,11 @@ Your restrictions:
 - Clearly identify unconfirmed assumptions.
 - Use empty lists when a category is not applicable.
 
-Generate concise, actionable, and testable requirements.
+
+Application-level acceptance criteria should describe
+overall product completion conditions.
+
+Generate extremely concise, actionable, and testable requirements.
 """
 
 
