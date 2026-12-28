@@ -1,3 +1,4 @@
+![Python Tests](https://github.com/YOUR_USERNAME/autonomous-software-team/actions/workflows/tests.yml/badge.svg)
 # Autonomous Software Team
 
 An experimental multi-agent software engineering system designed to coordinate specialized LLM-powered agents in the development, testing, and review of software applications from natural language requirements.
