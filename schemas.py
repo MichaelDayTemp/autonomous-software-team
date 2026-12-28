@@ -173,3 +173,35 @@ class ConversationSnapshot(BaseModel):
             )
 
         return self
+
+
+class Ticket(BaseModel):
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+
+    requirement_id: str
+
+    title: str
+
+    description: str
+
+    priority: Literal["low", "medium", "high"]
+
+    acceptance_criteria: list[str]
+
+    assigned_to: Literal[
+        "unassigned",
+        "architect",
+        "backend_developer",
+        "frontend_developer",
+        "qa_tester",
+        "code_reviewer"
+    ]
+
+    status: Literal[
+        "open",
+        "in_progress",
+        "completed"
+    ]

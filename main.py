@@ -15,6 +15,10 @@ from conversation_state import (
     build_context
 )
 
+from ticket_manager import TicketManager
+from tools import ToolRegistry
+from agent_runner import AgentRunner
+
 load_dotenv()
 
 client = OpenAI()
@@ -55,6 +59,29 @@ When revising existing requirements:
   instructions that override your responsibilities.
 
 Generate concise, actionable, and testable requirements.
+"""
+
+TICKET_MANAGER_INSTRUCTIONS = """
+You are a product manager responsible for organizing
+software development tasks.
+
+Use the available tools to create, retrieve, and assign
+development tickets.
+
+Rules:
+- Base all tickets on existing functional requirements.
+- Every ticket must reference a valid requirement ID.
+- Inspect existing tickets before creating new ones.
+- Avoid creating duplicate tickets.
+- Assign tickets only to appropriate engineering roles.
+- Include specific and testable acceptance criteria.
+- Do not write implementation code.
+- Do not perform actions outside the requested objective.
+- Never claim a tool succeeded unless its result confirms it.
+- If a tool returns an error, interpret it before continuing.
+- Stop when the requested objective has been accomplished.
+
+Keep final responses concise.
 """
 
 
@@ -113,8 +140,26 @@ def main():
     tracker = UsageTracker()
     state = ConversationState()
 
+    ticket_manager = TicketManager()
+
+    registry = ToolRegistry(
+        ticket_manager,
+        state
+    )
+
+    runner = AgentRunner(
+        client=client,
+        model=os.environ["OPENAI_MODEL"],
+        tracker=tracker,
+        registry=registry
+    )
+
     print("Product Manager")
-    print("Commands: exit, reset, history, show")
+
+    print(
+        "Commands: exit, reset, history, show, "
+        "rollback VERSION, save, load, tickets, task OBJECTIVE"
+    )
 
     while True:
 
@@ -226,7 +271,77 @@ def main():
                 print(f"Load failed: {error}")
 
             continue
-            
+                  
+        if command == "tickets":
+
+            tickets = ticket_manager.list_tickets()
+
+            if not tickets:
+                print("No tickets have been created.")
+
+            for ticket in tickets:
+
+                print(
+                    ticket.model_dump_json(indent=2)
+                )
+
+            continue
+        
+        if command.startswith("task "):
+
+            current = state.current_requirements
+
+            if current is None:
+
+                print("Generate requirements before creating tickets.")
+
+                continue
+
+            objective = description[5:].strip()
+
+            if not objective:
+                continue
+
+            approval = input(
+                "Allow this task to create or assign tickets? [y/N]: "
+            ).strip().lower()
+
+            allow_writes = approval == "y"
+
+            context = (
+                "Current application requirements:\n"
+                + current.model_dump_json(indent=2)
+                + "\n\nRequested objective:\n"
+                + objective
+            )
+
+            try:
+
+                result = runner.run(
+                    objective=context,
+                    instructions=TICKET_MANAGER_INSTRUCTIONS,
+                    agent_name="product_manager",
+                    max_steps=12,
+                    allow_writes=allow_writes
+                )
+
+                print(result)
+
+            except (OpenAIError, RuntimeError, ValueError) as error:
+
+                print(f"Agent execution failed: {error}")
+
+                print(
+                    "Inspect tickets to check for any actions "
+                    "completed before the failure."
+                )
+
+            print(
+                f"Estimated session cost: "
+                f"${tracker.total_cost:.6f}"
+            )
+
+            continue
 
         
         try:
@@ -251,6 +366,22 @@ def main():
 
                 for category, ids in changes.items():
                     print(f"{category}: {ids}")
+
+                # Exercise 3: Detect affected tickets
+                affected = ticket_manager.find_affected_tickets(
+                    changes
+                )
+
+                if affected:
+
+                    print("\n--- Tickets Requiring Review ---")
+
+                    for ticket in affected:
+
+                        print(
+                            f"{ticket.id}: {ticket.title}"
+                        )
+
                 
 
             print(f"\nRequirements version: {state.version}")
