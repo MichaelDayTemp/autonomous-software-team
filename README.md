@@ -1,2 +1,209 @@
-# autonomous-software-team
-A compact six agent AI framework for autonomous software development, testing, and deployment
+# Autonomous Software Team
+
+An experimental multi-agent software engineering system designed to coordinate specialized LLM-powered agents in the development, testing, and review of software applications from natural language requirements.
+
+## Overview
+
+The project investigates how specialized AI agents can collaborate to perform responsibilities traditionally distributed across human software engineering teams.
+
+The intended system consists of six specialized roles:
+
+| Agent | Responsibility |
+|---|---|
+| Product Manager | Requirements analysis, task decomposition, and ticket generation |
+| Architect | System architecture and API design |
+| Backend Developer | Backend implementation |
+| Frontend Developer | User interface implementation |
+| QA Tester | Test generation, execution, and defect identification |
+| Code Reviewer | Implementation review and quality assessment |
+
+The long-term objective is to build an autonomous development workflow that transforms natural language application descriptions into functioning, tested software.
+
+## Development Status
+
+**Phase 1 — Multi-Agent Software Development Team**
+
+Currently developing the foundational LLM infrastructure and product manager component. Multi-agent orchestration and autonomous software implementation have not yet been implemented.
+
+| Milestone | Status |
+|---|---|
+| LLM API communication | Complete |
+| Role-specific instructions | Complete |
+| Token and cost accounting | Complete |
+| Structured outputs and schema validation | Complete |
+| Conversation state and revision management | Complete |
+| Tool calling and execution | Planned |
+| Specialized agent implementation | Planned |
+| Multi-agent orchestration | Planned |
+| End-to-end application development | Planned |
+| System evaluation and benchmarking | Planned |
+
+## Current Capabilities
+
+- Programmatic communication through the OpenAI Responses API.
+- Specialized product manager instructions.
+- Structured software requirements generation using Pydantic.
+- Nested functional requirements with identifiers, priorities, and acceptance criteria.
+- Custom schema and application-level validation.
+- Iterative requirements refinement.
+- Versioned requirements snapshots.
+- Non-destructive rollback.
+- Persistent project state through JSON serialization.
+- Functional requirement change detection.
+- Session-level and per-agent token accounting.
+- Model-specific API cost estimation.
+- Automated unit testing.
+
+## Current Architecture
+
+```mermaid
+flowchart TD
+    U[User Application Description] --> PM[Product Manager]
+    PM --> LLM[OpenAI Responses API]
+    LLM --> V[Pydantic Validation]
+    V --> S[Conversation State]
+    S --> R[Validated Requirements]
+    S --> P[Persistent JSON Storage]
+    S -. Existing Requirements .-> PM
+    LLM --> T[Usage Tracker]
+```
+
+The implementation separates LLM interaction, data validation, project state, and resource accounting into independent components.
+
+## Project Structure
+
+```text
+autonomous-software-team/
+├── main.py
+├── schemas.py
+├── usage_tracker.py
+├── conversation_state.py
+├── storage.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── README.md
+├── docs/
+│   └── devlog.md
+└── tests/
+    ├── test_usage_tracker.py
+    ├── test_schemas.py
+    └── test_conversation_state.py
+```
+
+| Module | Responsibility |
+|---|---|
+| main.py | Product manager logic and terminal interface |
+| schemas.py | Structured data contracts and validation |
+| usage_tracker.py | Resource accounting and estimated API costs |
+| conversation_state.py | Project state, revision management, and change detection |
+| storage.py | Serialization and storage of individual artifacts |
+| tests/ | Automated unit tests |
+
+## Installation
+
+Clone the repository and configure the Python environment.
+
+```bash
+git clone https://github.com/YOUR_USERNAME/autonomous-software-team.git
+cd autonomous-software-team
+
+python3 -m venv .venv
+source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+Create a local configuration file.
+
+```bash
+cp .env.example .env
+```
+
+Configure the following environment variables in `.env`:
+
+```dotenv
+OPENAI_API_KEY=your_api_key
+OPENAI_MODEL=gpt-6-luna
+```
+
+API credentials must not be committed to version control.
+
+## Usage
+
+Run the application:
+
+```bash
+python main.py
+```
+
+Example interaction:
+
+```text
+Describe or modify your application:
+Create a homework tracker for college students.
+
+Requirements version: 1
+
+Describe or modify your application:
+Add Google Calendar integration.
+
+Requirements version: 2
+```
+
+The product manager generates structured requirements, maintains project state, and reports estimated API usage.
+
+### Available Commands
+
+| Command | Description |
+|---|---|
+| show | Display current requirements |
+| history | Display requirements revision history |
+| rollback VERSION | Restore an earlier revision as a new version |
+| save | Save project state |
+| load | Restore saved project state |
+| reset | Clear current in-memory project state |
+| exit | Terminate the program |
+
+## Testing
+
+Run the automated test suite:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Current test suite:
+
+| Component | Tests |
+|---|---:|
+| Resource accounting | 7 |
+| Schema validation | 11 |
+| Conversation state management | 14 |
+| **Total** | **32** |
+
+The unit tests validate deterministic application logic and do not require live API requests.
+
+## Technology Stack
+
+- Python
+- OpenAI Responses API
+- Pydantic
+- Python unittest
+- JSON-based persistence
+- Git and GitHub
+
+## Future Directions
+
+- Controlled tool execution and ticket generation.
+- Specialized software engineering agents.
+- Task assignment and inter-agent communication.
+- Dependency-aware workflow orchestration.
+- Automated code generation and testing.
+- Budget-aware execution.
+- Evaluation of software quality, execution reliability, latency, and API expenditure.
+- Comparison of alternative AI software engineering organizational structures.
+
+## Development Documentation
+
+See the [Development Log](docs/devlog.md) for architectural decisions, implementation challenges, technical progress, and experimental observations.
