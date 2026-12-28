@@ -137,4 +137,39 @@ class ProductRequirements(BaseModel):
             )
 
         return self
-    
+
+class RequirementRevision(BaseModel):
+
+    model_config = ConfigDict(extra="forbid")
+
+    version: int
+
+    user_request: str
+
+    requirements: ProductRequirements
+
+
+class ConversationSnapshot(BaseModel):
+
+    model_config = ConfigDict(extra="forbid")
+
+    revisions: list[RequirementRevision]
+
+    @model_validator(mode="after")
+    def validate_versions(self):
+
+        versions = [
+            revision.version
+            for revision in self.revisions
+        ]
+
+        expected = list(
+            range(1, len(self.revisions) + 1)
+        )
+
+        if versions != expected:
+            raise ValueError(
+                "Revision versions must be sequential."
+            )
+
+        return self
