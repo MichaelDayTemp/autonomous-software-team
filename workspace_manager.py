@@ -327,7 +327,26 @@ class WorkspaceManager:
 
         return usage
 
+    @workspace_operation
+    def snapshot(self) -> dict[str, str]:
 
+        _, entries = self._scan_workspace()
+
+        files = {}
+
+        for entry in entries:
+
+            if entry["type"] == "file":
+
+                result = self.read_file(
+                    entry["path"]
+                )
+
+                files[entry["path"]] = (
+                    result["content"]
+                )
+
+        return files
 
     @workspace_operation
     def list_files(

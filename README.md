@@ -32,7 +32,7 @@ Currently developing the foundational LLM infrastructure and product manager com
 | Tool calling and execution | Complete |
 | Shared agent infrastructure | Complete |
 | Filesystem tools and workspace isolation | Complete |
-| Safe code execution | Planned |
+| Safe code execution | Complete |
 | Automated test execution | Planned |
 | Autonomous backend developer | Planned |
 | Autonomous coding and error recovery | Planned |
@@ -93,6 +93,28 @@ future specialized coding agents.
 Workspace restrictions are enforced at the application
 level. Generated code execution requires additional
 process-level sandboxing.
+
+
+### Sandboxed Python Execution
+
+The system supports restricted execution of
+workspace Python programs using Docker.
+
+- Dedicated non-root Python execution image
+- Independent read-only workspace snapshots
+- Disposable execution containers
+- Disabled external networking
+- Configurable CPU, memory, and process limits
+- Bounded execution time and output capture
+- Structured execution results
+- Explicit container cleanup
+- Agent-specific execution authorization
+- Mock-based unit tests
+- Docker integration tests
+
+The current execution environment is intended
+for controlled educational workloads and is
+not a production-grade malicious-code sandbox.
 
 ## Current Architecture
 
@@ -237,6 +259,27 @@ Current test suite:
 | **Total** | **32** |
 
 The unit tests validate deterministic application logic and do not require live API requests.
+
+### Docker Setup
+
+Install and start Docker Desktop or a supported
+local Docker Engine.
+
+Build the execution image:
+
+    docker build -t autonomous-python-sandbox:1.0 docker/
+
+Run the execution demonstration:
+
+    python execution_demo.py
+
+Run standard automated tests:
+
+    python -m unittest discover -s tests -v
+
+Run all tests, including Docker integration:
+
+    RUN_DOCKER_TESTS=1 python -m unittest discover -s tests -v
 
 ## Technology Stack
 
