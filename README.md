@@ -31,10 +31,12 @@ Currently developing the foundational LLM infrastructure and product manager com
 | LLM API communication | Complete |
 | Tool calling and execution | Complete |
 | Shared agent infrastructure | Complete |
-| Workspace isolation | Planned |
-| Safe code execution| Planned |
+| Filesystem tools and workspace isolation | Complete |
+| Safe code execution | Planned |
+| Automated test execution | Planned |
 | Autonomous backend developer | Planned |
-| Multi-agent orchestration | Planned |
+| Autonomous coding and error recovery | Planned |
+| Single-Agent Evaluation | Planned |
 
 ## Current Capabilities
 
@@ -72,6 +74,25 @@ reusable execution engine.
 - Shared token and cost accounting
 - Domain-independent agent execution
 - Mock-based infrastructure regression testing
+
+### Workspace Management and Filesystem Tools
+
+The system provides controlled filesystem access for
+future specialized coding agents.
+
+- Independent task-specific workspaces
+- Relative path validation and containment checks
+- Symbolic link and hard-link rejection
+- Controlled file reading, listing, and writing
+- Configurable file size and workspace resource limits
+- UTF-8 text file support
+- Temporary-file-based atomic replacement
+- Agent-specific filesystem tool authorization
+- Automated security and reliability testing
+
+Workspace restrictions are enforced at the application
+level. Generated code execution requires additional
+process-level sandboxing.
 
 ## Current Architecture
 
