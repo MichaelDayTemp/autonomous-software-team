@@ -2,7 +2,7 @@
 import json
 
 from usage_tracker import UsageTracker
-from tools import ToolRegistry
+from tool_registry import ToolRegistry
 
 
 class AgentRunner:

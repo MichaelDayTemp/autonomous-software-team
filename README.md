@@ -29,15 +29,12 @@ Currently developing the foundational LLM infrastructure and product manager com
 | Milestone | Status |
 |---|---|
 | LLM API communication | Complete |
-| Role-specific instructions | Complete |
-| Token and cost accounting | Complete |
-| Structured outputs and schema validation | Complete |
-| Conversation state and revision management | Complete |
-| Tool calling and execution | Planned |
-| Specialized agent implementation | Planned |
+| Tool calling and execution | Complete |
+| Shared agent infrastructure | Complete |
+| Workspace isolation | Planned |
+| Safe code execution| Planned |
+| Autonomous backend developer | Planned |
 | Multi-agent orchestration | Planned |
-| End-to-end application development | Planned |
-| System evaluation and benchmarking | Planned |
 
 ## Current Capabilities
 
@@ -62,6 +59,19 @@ Currently developing the foundational LLM infrastructure and product manager com
 - Duplicate ticket prevention.
 - Requirement-to-ticket traceability and change impact detection.
 - Deterministic and mock-based automated testing.
+
+### Shared Agent Infrastructure
+
+The system supports configurable agents built on a
+reusable execution engine.
+
+- Immutable agent configurations
+- Generic tool registration and dispatch
+- Agent-specific tool allowlists
+- Role-level and execution-level write authorization
+- Shared token and cost accounting
+- Domain-independent agent execution
+- Mock-based infrastructure regression testing
 
 ## Current Architecture
 
