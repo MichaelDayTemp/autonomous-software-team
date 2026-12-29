@@ -26,11 +26,11 @@ The existing ticket registry interface was retained through a backward-compatibi
 
 ### Testing
 
-- Baseline automated tests: [actual result]
-- New automated tests: [actual result out of 11]
-- Total passing tests: [actual result]
-- Manual regression tests: [actual result]
-- Additional API expenditure: [actual result, if measured]
+- Baseline automated tests: 57
+- New automated tests: 11
+- Total passing tests: 68
+- Manual regression tests: 8
+- Additional API expenditure: $0.00144
 
 ### Limitations
 
