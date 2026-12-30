@@ -423,5 +423,79 @@ class TestDockerExecutor(unittest.TestCase):
         )
 
 
+    def test_harness_added_to_snapshot(self):
+
+        with patch.object(
+            self.executor,
+            "_execute_snapshot"
+        ) as execute:
+
+            self.executor.run_harness(
+                "print('harness')"
+            )
+
+            files, path = execute.call_args.args
+
+            self.assertEqual(
+                path,
+                "_framework_harness.py"
+            )
+
+            self.assertEqual(
+                files[path],
+                "print('harness')"
+            )
+
+            self.assertIn("app.py", files)
+
+        self.assertNotIn(
+            "_framework_harness.py",
+            self.workspace.snapshot()
+        )
+
+    def test_harness_reserved_path_rejected(self):
+
+        self.workspace.write_file(
+            "_framework_harness.py",
+            "print('collision')"
+        )
+
+        with self.assertRaises(ExecutionError):
+
+            self.executor.run_harness(
+                "print('trusted')"
+            )
+
+    def test_harness_snapshot_not_modified(self):
+
+        snapshot = self.workspace.snapshot()
+
+        with patch.object(
+            self.executor,
+            "_execute_snapshot"
+        ):
+
+            self.executor.run_harness(
+                "print('harness')",
+                snapshot=snapshot
+            )
+
+        self.assertNotIn(
+            "_framework_harness.py",
+            snapshot
+        )
+
+    def test_harness_rejects_invalid_snapshot_path(self):
+
+        with self.assertRaises(ValueError):
+
+            self.executor.run_harness(
+                "print('harness')",
+                snapshot={
+                    "../outside.py": "print(42)"
+                }
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

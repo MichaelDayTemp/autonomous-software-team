@@ -508,6 +508,84 @@ class DockerExecutor:
                     f"failed: {type(error).__name__}"
                 ) from error
 
+
+    def capture_snapshot(self) -> dict[str, str]:
+        """Capture one validated version of the workspace."""
+
+        return self.workspace.snapshot()
+
+    def run_harness(
+        self,
+        source: str,
+        *,
+        snapshot: dict[str, str] | None = None
+    ) -> ExecutionResult:
+        """
+        Execute a trusted, application-generated harness.
+
+        This method must never be registered directly
+        as an LLM tool.
+        """
+
+        with self._lock:
+
+            if self._blocked:
+                raise ExecutionError(
+                    "Executor is blocked after an "
+                    "uncertain container operation."
+                )
+
+            files = (
+                self.workspace.snapshot()
+                if snapshot is None
+                else dict(snapshot)
+            )
+
+            # Validate supplied snapshot paths before
+            # the execution engine materializes them.
+            for path, content in files.items():
+
+                parts = self.workspace._validate_parts(path)
+
+                if not parts or not isinstance(content, str):
+                    raise ExecutionError(
+                        "Invalid execution snapshot."
+                    )
+
+            harness_path = "_framework_harness.py"
+
+            if any(
+                path.split("/")[0].casefold()
+                == harness_path.casefold()
+                for path in files
+            ):
+                raise ExecutionError(
+                    "Workspace conflicts with a "
+                    "reserved harness path."
+                )
+
+            if len(source.encode("utf-8")) > 64 * 1024:
+                raise ExecutionError(
+                    "Test harness is too large."
+                )
+
+            files[harness_path] = source
+
+            try:
+
+                return self._execute_snapshot(
+                    files,
+                    harness_path
+                )
+
+            except OSError as error:
+
+                raise ExecutionError(
+                    "Harness execution filesystem "
+                    f"failure: {type(error).__name__}"
+                ) from error
+
+
     def _execute_snapshot(
         self,
         files: dict[str, str],

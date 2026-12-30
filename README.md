@@ -1,4 +1,4 @@
-![Python Tests](https://github.com/YOUR_USERNAME/autonomous-software-team/actions/workflows/tests.yml/badge.svg)
+![Python Tests](https://github.com/MichaelDayTemp/autonomous-software-team/actions/workflows/tests.yml/badge.svg)
 # Autonomous Software Team
 
 An experimental multi-agent software engineering system designed to coordinate specialized LLM-powered agents in the development, testing, and review of software applications from natural language requirements.
@@ -33,7 +33,7 @@ Currently developing the foundational LLM infrastructure and product manager com
 | Shared agent infrastructure | Complete |
 | Filesystem tools and workspace isolation | Complete |
 | Safe code execution | Complete |
-| Automated test execution | Planned |
+| Automated test execution | Complete |
 | Autonomous backend developer | Planned |
 | Autonomous coding and error recovery | Planned |
 | Single-Agent Evaluation | Planned |
@@ -115,6 +115,25 @@ workspace Python programs using Docker.
 The current execution environment is intended
 for controlled educational workloads and is
 not a production-grade malicious-code sandbox.
+
+### Automated Testing and Independent Evaluation
+
+The system supports structured automated testing
+of generated Python applications.
+
+- Sandboxed unittest execution
+- Trusted temporary test harnesses
+- Structured test counts and failure diagnostics
+- Detection of empty and incomplete test suites
+- Independent acceptance test fixtures
+- Host-side correctness evaluation
+- Consistent source snapshots across test cases
+- Agent-specific test execution authorization
+- Mock-based unit tests and Docker integration tests
+
+Developer-generated tests provide development
+feedback, while independent acceptance tests
+provide an additional correctness signal.
 
 ## Current Architecture
 
