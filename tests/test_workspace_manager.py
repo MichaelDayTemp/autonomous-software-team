@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from workspace_manager import (
+from sandbox.workspace_manager import (
     WorkspaceManager,
     WorkspaceLimits,
     WorkspaceError,
@@ -491,7 +491,7 @@ class TestWorkspaceManager(unittest.TestCase):
         )
 
         with patch(
-            "workspace_manager.os.replace",
+            "sandbox.workspace_manager.os.replace",
             side_effect=OSError("Simulated failure")
         ):
 
@@ -517,10 +517,10 @@ class TestWorkspaceManager(unittest.TestCase):
     def test_failed_write_cleans_directories(self):
 
         with patch(
-            "workspace_manager.os.replace",
+            "sandbox.workspace_manager.os.replace",
             side_effect=OSError("Simulated failure")
         ):
-
+            
             with self.assertRaises(WorkspaceError):
 
                 self.workspace.write_file(

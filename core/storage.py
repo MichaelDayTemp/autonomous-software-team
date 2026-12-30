@@ -1,5 +1,5 @@
 from pathlib import Path
-from schemas import ProductRequirements
+from core.schemas import ProductRequirements
 
 
 def save_requirements(

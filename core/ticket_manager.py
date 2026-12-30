@@ -1,5 +1,5 @@
 
-from schemas import Ticket
+from core.schemas import Ticket
 
 
 class TicketManager:

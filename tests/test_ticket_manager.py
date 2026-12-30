@@ -2,7 +2,7 @@
 import unittest
 
 from pydantic import ValidationError
-from ticket_manager import TicketManager
+from core.ticket_manager import TicketManager
 
 
 class TestTicketManager(unittest.TestCase):

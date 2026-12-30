@@ -1,7 +1,7 @@
 
 import unittest
 
-from tool_registry import (
+from tools.tool_registry import (
     ToolRegistry,
     ToolArguments
 )

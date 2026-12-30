@@ -4,12 +4,12 @@ import unittest
 
 from unittest.mock import Mock
 
-from docker_executor import (
+from sandbox.docker_executor import (
     DockerExecutor,
     ExecutionResult
 )
 
-from test_executor import (
+from evaluation.test_executor import (
     TestExecutor,
     REPORT_PREFIX,
     UNITTEST_HARNESS

@@ -8,9 +8,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from workspace_manager import WorkspaceManager
+from sandbox.workspace_manager import WorkspaceManager
 
-from docker_executor import (
+from sandbox.docker_executor import (
     DockerExecutor,
     ExecutionLimits,
     ExecutionResult,
@@ -244,7 +244,7 @@ class TestDockerExecutor(unittest.TestCase):
             failed.succeeded
         )
 
-    @patch("docker_executor.subprocess.run")
+    @patch("sandbox.docker_executor.subprocess.run")
     def test_cleanup_after_timeout(
         self,
         mock_run
@@ -292,7 +292,7 @@ class TestDockerExecutor(unittest.TestCase):
                     "timed_out"
                 )
 
-    @patch("docker_executor.subprocess.run")
+    @patch("sandbox.docker_executor.subprocess.run")
     def test_cleanup_failure_blocks_executor(
         self,
         mock_run

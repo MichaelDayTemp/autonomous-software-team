@@ -1,10 +1,10 @@
 
-from tool_registry import (
+from tools.tool_registry import (
     ToolRegistry,
     ToolArguments
 )
 
-from docker_executor import DockerExecutor
+from sandbox.docker_executor import DockerExecutor
 
 
 class RunPythonArguments(ToolArguments):

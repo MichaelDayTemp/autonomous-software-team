@@ -1,21 +1,20 @@
-
 import unittest
 
 from unittest.mock import Mock
 
-from docker_executor import ExecutionResult
+from sandbox.docker_executor import ExecutionResult
 
-from test_executor import (
+from evaluation.test_executor import (
     TestExecutor,
     TestExecutionResult
 )
 
-from testing_tools import (
+from tools.testing_tools import (
     TestingToolRegistry,
     register_testing_tools
 )
 
-from tool_registry import ToolRegistry
+from tools.tool_registry import ToolRegistry
 
 
 class TestTestingTools(unittest.TestCase):

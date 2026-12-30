@@ -5,15 +5,15 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from agent import Agent
-from agent_config import AgentConfig
+from agents.agent import Agent
+from agents.agent_config import AgentConfig
 
-from tool_registry import (
+from tools.tool_registry import (
     ToolRegistry,
     ToolArguments
 )
 
-from usage_tracker import UsageTracker
+from core.usage_tracker import UsageTracker
 
 
 class WriteArguments(ToolArguments):

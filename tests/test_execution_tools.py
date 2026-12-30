@@ -3,17 +3,17 @@ import unittest
 
 from unittest.mock import Mock
 
-from docker_executor import (
+from sandbox.docker_executor import (
     DockerExecutor,
     ExecutionResult
 )
 
-from execution_tools import (
+from tools.execution_tools import (
     ExecutionToolRegistry,
     register_execution_tools
 )
 
-from tool_registry import ToolRegistry
+from tools.tool_registry import ToolRegistry
 
 
 class TestExecutionTools(unittest.TestCase):

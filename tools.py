@@ -1,9 +1,9 @@
 from typing import Literal
 
-from ticket_manager import TicketManager
-from conversation_state import ConversationState
+from core.ticket_manager import TicketManager
+from core.conversation_state import ConversationState
 
-from tool_registry import (
+from tools.tool_registry import (
     ToolArguments,
     ToolRegistry as BaseToolRegistry
 )

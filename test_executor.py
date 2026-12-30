@@ -10,7 +10,7 @@ from pydantic import (
     ValidationError
 )
 
-from docker_executor import (
+from sandbox.docker_executor import (
     DockerExecutor,
     ExecutionResult
 )

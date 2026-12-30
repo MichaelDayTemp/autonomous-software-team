@@ -2,14 +2,14 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from workspace_manager import WorkspaceManager
-from docker_executor import DockerExecutor
+from sandbox.workspace_manager import WorkspaceManager
+from sandbox.docker_executor import DockerExecutor
 
-from test_executor import TestExecutor
+from evaluation.test_executor import TestExecutor
 
-from testing_tools import TestingToolRegistry
+from tools.testing_tools import TestingToolRegistry
 
-from acceptance_evaluator import (
+from evaluation.acceptance_evaluator import (
     AcceptanceSuite,
     AcceptanceEvaluator
 )
@@ -17,7 +17,7 @@ from acceptance_evaluator import (
 
 def main():
 
-    project_root = Path(__file__).resolve().parent
+    project_root = Path(__file__).resolve().parent.parent
 
     workspace_parent = project_root / "workspaces"
 

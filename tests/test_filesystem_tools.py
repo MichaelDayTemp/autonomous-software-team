@@ -4,8 +4,8 @@ import unittest
 
 from tempfile import TemporaryDirectory
 
-from filesystem_tools import FilesystemToolRegistry
-from workspace_manager import WorkspaceManager
+from tools.filesystem_tools import FilesystemToolRegistry
+from sandbox.workspace_manager import WorkspaceManager
 
 
 class TestFilesystemTools(unittest.TestCase):

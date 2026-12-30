@@ -6,12 +6,12 @@ from unittest.mock import Mock
 
 from pydantic import ValidationError
 
-from docker_executor import (
+from sandbox.docker_executor import (
     DockerExecutor,
     ExecutionResult
 )
 
-from acceptance_evaluator import (
+from evaluation.acceptance_evaluator import (
     AcceptanceCase,
     AcceptanceSuite,
     AcceptanceEvaluator,

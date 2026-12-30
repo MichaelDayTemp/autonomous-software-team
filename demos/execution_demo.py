@@ -4,14 +4,14 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from workspace_manager import WorkspaceManager
+from sandbox.workspace_manager import WorkspaceManager
 
-from docker_executor import (
+from sandbox.docker_executor import (
     DockerExecutor,
     ExecutionLimits
 )
 
-from execution_tools import (
+from tools.execution_tools import (
     ExecutionToolRegistry
 )
 
@@ -19,7 +19,7 @@ from execution_tools import (
 def main():
 
     workspace_parent = (
-        Path(__file__).resolve().parent
+        Path(__file__).resolve().parent.parent
         / "workspaces"
     )
 

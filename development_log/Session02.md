@@ -82,7 +82,7 @@ Develop reusable infrastructure for monitoring computational consumption and est
 
 ### Implementation
 
-- Created `usage_tracker.py`.
+- Created `core.usage_tracker.py`.
 - Implemented model-specific token cost calculations.
 - Introduced cumulative session-level usage tracking.
 - Implemented per-agent token and cost accounting.

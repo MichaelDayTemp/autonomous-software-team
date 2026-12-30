@@ -3,7 +3,7 @@ import json
 
 from pathlib import Path
 
-from schemas import (
+from core.schemas import (
     ProductRequirements,
     RequirementRevision,
     ConversationSnapshot

@@ -1,4 +1,4 @@
-from agent_config import AgentConfig
+from agents.agent_config import AgentConfig
 
 PRODUCT_MANAGER_INSTRUCTIONS = """
 You are a product manager in a software engineering team.

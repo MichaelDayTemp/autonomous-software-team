@@ -7,12 +7,12 @@ from tempfile import TemporaryDirectory
 
 from pydantic import ValidationError
 
-from schemas import (
+from core.schemas import (
     ProductRequirements,
     FunctionalRequirement
 )
 
-from conversation_state import (
+from core.conversation_state import (
     ConversationState,
     build_context,
     compare_requirements

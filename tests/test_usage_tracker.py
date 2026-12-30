@@ -1,7 +1,7 @@
 
 import unittest
 
-from usage_tracker import calculate_cost, UsageTracker
+from core.usage_tracker import calculate_cost, UsageTracker
 
 
 class TestCalculateCost(unittest.TestCase):

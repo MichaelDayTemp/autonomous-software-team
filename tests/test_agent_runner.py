@@ -4,8 +4,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from agent_runner import AgentRunner
-from usage_tracker import UsageTracker
+from agents.agent_runner import AgentRunner
+from core.usage_tracker import UsageTracker
 
 
 class TestAgentRunner(unittest.TestCase):

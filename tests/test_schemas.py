@@ -3,7 +3,7 @@ import unittest
 
 from pydantic import ValidationError
 
-from schemas import (
+from core.schemas import (
     ProductRequirements,
     FunctionalRequirement
 )
