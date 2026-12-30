@@ -3,7 +3,10 @@ import json
 
 from core.usage_tracker import UsageTracker
 from tools.tool_registry import ToolRegistry
+from orchestration.budget import TaskBudget
 
+class AgentStepLimitExceeded(RuntimeError):
+    """The agent exhausted its allocated model iterations."""
 
 class AgentRunner:
 
@@ -12,13 +15,15 @@ class AgentRunner:
         client,
         model: str,
         tracker: UsageTracker,
-        registry: ToolRegistry
+        registry: ToolRegistry,
+        budget: TaskBudget | None = None
     ):
 
         self.client = client
         self.model = model
         self.tracker = tracker
         self.registry = registry
+        self.budget = budget
 
     def run(
         self,
@@ -40,6 +45,10 @@ class AgentRunner:
 
         for step in range(max_steps):
 
+            if self.budget is not None:
+
+                self.budget.before_api_request()
+
             response = self.client.responses.create(
                 model=self.model,
                 instructions=instructions,
@@ -60,6 +69,16 @@ class AgentRunner:
                     response.usage.output_tokens,
                     agent_name=agent_name
                 )
+
+            if self.budget is not None:
+
+                if response.usage is None:
+
+                    raise RuntimeError(
+                        "Cannot account for API usage."
+                    )
+
+                self.budget.check()
 
             if response.status != "completed":
 
@@ -85,13 +104,17 @@ class AgentRunner:
 
             # Reserve an iteration for processing tool results.
             if step == max_steps - 1:
-                raise RuntimeError(
+                raise AgentStepLimitExceeded(
                     "Agent reached its execution limit."
                 )
 
             tool_outputs = []
 
             for call in calls:
+
+                if self.budget is not None:
+
+                    self.budget.check()
 
                 print(f"[Tool call] {call.name}")
 
@@ -116,6 +139,6 @@ class AgentRunner:
 
             next_input = tool_outputs
 
-        raise RuntimeError(
+        raise AgentStepLimitExceeded(
             "Agent execution limit reached."
         )

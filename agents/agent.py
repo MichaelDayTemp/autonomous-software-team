@@ -4,6 +4,8 @@ from agents.agent_runner import AgentRunner
 from tools.tool_registry import ToolRegistry
 from core.usage_tracker import UsageTracker
 
+from orchestration.budget import TaskBudget
+
 
 class Agent:
 
@@ -13,7 +15,8 @@ class Agent:
         client,
         model: str,
         tracker: UsageTracker,
-        registry: ToolRegistry
+        registry: ToolRegistry,
+        budget: TaskBudget | None = None
     ):
 
         self.config = config
@@ -24,7 +27,8 @@ class Agent:
             tracker=tracker,
             registry=registry.restricted_to(
                 config.allowed_tools
-            )
+            ),
+            budget=budget
         )
 
     def run(

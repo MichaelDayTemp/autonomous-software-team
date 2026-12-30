@@ -18,9 +18,14 @@ from pydantic import BaseModel
 
 from sandbox.workspace_manager import WorkspaceManager
 
+from orchestration.budget import TaskBudget
+
 
 class ExecutionError(ValueError):
     """Raised when the execution infrastructure fails."""
+
+class InfrastructureFailure(RuntimeError):
+    """Execution must stop because infrastructure is unsafe."""
 
 
 @dataclass(frozen=True)
@@ -253,7 +258,8 @@ class DockerExecutor:
         self,
         workspace: WorkspaceManager,
         limits: ExecutionLimits | None = None,
-        socket_path: str | Path | None = None
+        socket_path: str | Path | None = None,
+        budget: TaskBudget | None = None
     ):
 
         self.workspace = workspace
@@ -301,6 +307,8 @@ class DockerExecutor:
             "HOME": str(Path.home()),
             "LANG": "C"
         }
+
+        self.budget = budget
 
     def _docker_command(
         self,
@@ -496,12 +504,20 @@ class DockerExecutor:
 
             try:
 
-                return self._execute_snapshot(
+                result = self._execute_snapshot(
                     files,
                     path
                 )
 
+                return self._check_task_execution(result)
+
             except OSError as error:
+
+                if self.budget is not None:
+
+                    raise InfrastructureFailure(
+                        "Execution filesystem operation failed."
+                    ) from error
 
                 raise ExecutionError(
                     "Execution filesystem operation "
@@ -530,6 +546,14 @@ class DockerExecutor:
         with self._lock:
 
             if self._blocked:
+
+                if self.budget is not None:
+
+                    raise InfrastructureFailure(
+                        "Executor is blocked after an "
+                        "uncertain container operation."
+                    )
+
                 raise ExecutionError(
                     "Executor is blocked after an "
                     "uncertain container operation."
@@ -573,12 +597,20 @@ class DockerExecutor:
 
             try:
 
-                return self._execute_snapshot(
+                result = self._execute_snapshot(
                     files,
                     harness_path
                 )
 
+                return self._check_task_execution(result)
+
             except OSError as error:
+
+                if self.budget is not None:
+
+                    raise InfrastructureFailure(
+                        "Execution filesystem operation failed."
+                    ) from error
 
                 raise ExecutionError(
                     "Harness execution filesystem "
@@ -591,6 +623,10 @@ class DockerExecutor:
         files: dict[str, str],
         script_path: str
     ) -> ExecutionResult:
+
+        if self.budget is not None:
+
+            self.budget.before_execution()
 
         started = time.monotonic()
 
@@ -751,6 +787,13 @@ class DockerExecutor:
 
             if self._blocked:
 
+                if self.budget is not None:
+
+                    raise InfrastructureFailure(
+                        "Executor is blocked after an "
+                        "uncertain container operation."
+                    )
+                
                 raise ExecutionError(
                     "Docker operation was uncertain. "
                     "Inspect container: "
@@ -901,4 +944,24 @@ class DockerExecutor:
             stderr=captured.stderr,
             duration_seconds=0
         )
+
+    def _check_task_execution(
+        self,
+        result: ExecutionResult
+    ) -> ExecutionResult:
+
+        if self.budget is not None:
+
+            if (
+                self._blocked
+                or result.status == "infrastructure_error"
+            ):
+
+                raise InfrastructureFailure(
+                    "Docker execution infrastructure failed. "
+                    "Stop autonomous development and inspect "
+                    "the execution environment."
+                )
+
+        return result
 

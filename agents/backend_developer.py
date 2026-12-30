@@ -26,6 +26,8 @@ from tools.testing_tools import (
     register_testing_tools
 )
 
+from orchestration.budget import TaskBudget
+
 
 def build_backend_developer_registry(
     workspace: WorkspaceManager,
@@ -52,7 +54,9 @@ def create_backend_developer(
     client,
     model: str,
     tracker: UsageTracker,
-    workspace: WorkspaceManager
+    workspace: WorkspaceManager,
+    executor: DockerExecutor | None = None,
+    budget: TaskBudget | None = None
 ) -> Agent:
 
     if model not in MODEL_PRICING:
@@ -61,7 +65,40 @@ def create_backend_developer(
             f"Unsupported model for usage tracking: {model}"
         )
 
-    executor = DockerExecutor(workspace)
+    if budget is not None:
+
+        if budget.tracker is not tracker:
+
+            raise ValueError(
+                "Agent and budget must share a usage tracker."
+            )
+
+    if executor is None:
+
+        if budget is None:
+
+            executor = DockerExecutor(workspace)
+
+        else:
+
+            executor = DockerExecutor(
+                workspace,
+                budget=budget
+            )
+
+    else:
+
+        if executor.workspace is not workspace:
+
+            raise ValueError(
+                "Executor must use the developer workspace."
+            )
+
+        if executor.budget is not budget:
+
+            raise ValueError(
+                "Executor and developer must share a budget."
+            )
 
     test_executor = TestExecutor(executor)
 
@@ -76,5 +113,6 @@ def create_backend_developer(
         client=client,
         model=model,
         tracker=tracker,
-        registry=registry
+        registry=registry,
+        budget=budget
     )
