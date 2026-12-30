@@ -17,7 +17,7 @@ The long-term objective is to build an autonomous software engineering team comp
 |---|---|---|
 | Product Manager | Requirements analysis, task decomposition, ticket generation and management | Operational |
 | Architect | System architecture, API design, and technical specifications | Planned |
-| Backend Developer | Backend implementation, unit testing, and debugging | Next milestone |
+| Backend Developer | Backend implementation, unit testing, and debugging | Operational |
 | Frontend Developer | User interface implementation | Planned (optional initially) |
 | QA Tester | Independent test generation, execution, and defect identification | Planned |
 | Code Reviewer | Code quality, correctness, and implementation review | Planned |
@@ -41,9 +41,9 @@ The current system includes a stateful product manager and reusable infrastructu
 | 2.2 | Filesystem tools and workspace isolation | Implemented |
 | 2.3 | Restricted Docker execution | Implemented |
 | 2.4 | Automated testing and independent acceptance evaluation | Implemented |
-| Refactor | Domain-specific Python packages | Implemented; regression verification pending |
-| 2.5 | Backend developer agent | Next |
-| 2.6 | Autonomous coding and error recovery | Planned |
+| Refactor | Domain-specific Python packages | Implemented |
+| 2.5 | Backend developer agent | Implemented |
+| 2.6 | Autonomous coding and error recovery | Next |
 | 2.7 | Single-agent benchmarking and evaluation | Planned |
 | Future | Multi-agent orchestration and deployment | Planned |
 
@@ -97,6 +97,23 @@ Multi-agent collaboration, autonomous end-to-end implementation, external Jira i
 - Host-side comparison of actual and expected results, with acceptance fixtures kept outside agent workspaces.
 - Consistent source snapshots and separate containers across acceptance cases.
 - Deterministic unit tests, mocked external dependencies, and real Docker integration tests.
+
+### Backend Developer Agent
+
+The system supports a specialized backend developer
+agent capable of interpreting natural-language
+programming objectives and interacting with an
+isolated Python development environment.
+
+- Role-specific developer instructions.
+- Least-privilege tool authorization.
+- Integrated filesystem, execution, and testing tools.
+- Bounded multi-step agent execution.
+- Automated source code and unit test generation.
+- Sandboxed program and test execution.
+- Independent host-controlled acceptance evaluation.
+- Agent-specific token and cost accounting.
+- Mock-based integration and authorization tests.
 
 ## Architecture
 
@@ -260,6 +277,30 @@ The execution engine expects the image to be available locally and does not auto
 ## Usage
 
 Run all commands from the repository root with the virtual environment activated.
+
+### Backend Developer Demonstration
+
+Start Docker and build the sandbox image if necessary.
+
+```bash
+docker build -t autonomous-python-sandbox:1.0 docker/
+```
+
+Run the backend developer demonstration:
+
+```bash
+python -m demos.backend_developer_demo
+```
+
+The demonstration assigns a Python programming
+objective to the backend developer and independently
+evaluates the generated implementation.
+
+Generated workspaces are retained locally for
+inspection. This demonstration incurs API costs.
+
+Automatic acceptance-driven repair is not yet
+implemented.
 
 ### Product Manager
 
