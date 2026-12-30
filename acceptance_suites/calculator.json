@@ -1,0 +1,33 @@
+
+{
+    "task_id": "calculator-add",
+    "module": "calculator",
+    "function": "add",
+    "cases": [
+        {
+            "id": "positive-integers",
+            "args": [2, 3],
+            "expected": 5
+        },
+        {
+            "id": "mixed-signs",
+            "args": [-2, 3],
+            "expected": 1
+        },
+        {
+            "id": "zero",
+            "args": [0, 0],
+            "expected": 0
+        },
+        {
+            "id": "negative-integers",
+            "args": [-4, -6],
+            "expected": -10
+        },
+        {
+            "id": "large-integers",
+            "args": [1000000, 2],
+            "expected": 1000002
+        }
+    ]
+}
