@@ -40,11 +40,11 @@ The current system includes a stateful product manager and reusable infrastructu
 | 2.1 | Shared agent infrastructure | Implemented |
 | 2.2 | Filesystem tools and workspace isolation | Implemented |
 | 2.3 | Restricted Docker execution | Implemented |
-| 2.4 | Automated testing and independent acceptance evaluation | Implemented |
+| 2.4 | Automated testing and independent acceptance evaluation | Implemencted |
 | Refactor | Domain-specific Python packages | Implemented |
 | 2.5 | Backend developer agent | Implemented |
-| 2.6 | Autonomous coding and error recovery | Next |
-| 2.7 | Single-agent benchmarking and evaluation | Planned |
+| 2.6 | Autonomous coding and error recovery | Implemented |
+| 2.7 | Single-agent benchmarking and evaluation | Next |
 | Future | Multi-agent orchestration and deployment | Planned |
 
 Multi-agent collaboration, autonomous end-to-end implementation, external Jira integration, and automated deployment are not yet implemented.
@@ -114,6 +114,30 @@ isolated Python development environment.
 - Independent host-controlled acceptance evaluation.
 - Agent-specific token and cost accounting.
 - Mock-based integration and authorization tests.
+
+### Autonomous Development and Error Recovery
+
+The system includes a deterministic development
+controller that manages a specialized backend developer
+agent through bounded implementation, independent
+evaluation, and repair attempts.
+
+Capabilities include:
+
+- Independent acceptance-based task completion.
+- Bounded autonomous implementation and repair.
+- Cumulative API request and sandbox execution limits.
+- Estimated expenditure and elapsed-time thresholds.
+- Shared execution infrastructure and fail-closed
+  infrastructure failure handling.
+- Deterministic workspace fingerprinting.
+- Repeated unsuccessful workspace detection.
+- Structured development history and termination reasons.
+- Persistent JSON task reports and performance metrics.
+
+Cost and duration thresholds are checked between
+operations and do not represent strict billing or
+wall-clock guarantees.
 
 ## Architecture
 
@@ -301,6 +325,35 @@ inspection. This demonstration incurs API costs.
 
 Automatic acceptance-driven repair is not yet
 implemented.
+
+
+### Autonomous Development Demonstration
+
+Ensure Docker Desktop is running and the sandbox image
+has been built.
+
+```bash
+docker build -t autonomous-python-sandbox:1.0 docker/
+```
+
+Execute the autonomous development demonstration:
+
+```bash
+python -m demos.autonomous_development_demo
+```
+
+The controller assigns a programming objective to the
+backend developer, independently evaluates the generated
+implementation, and initiates repair attempts when
+necessary.
+
+Development terminates when acceptance passes or a
+defined resource or failure condition is reached.
+
+Generated source files and structured development
+reports are retained under workspaces/.
+
+The demonstration incurs API costs.
 
 ### Product Manager
 
