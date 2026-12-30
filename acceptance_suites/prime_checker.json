@@ -1,0 +1,57 @@
+{
+    "task_id": "prime_checker",
+    "module": "solution",
+    "function": "is_prime",
+    "cases": [
+        {
+            "id": "negative_integer",
+            "args": [-7],
+            "expected": false
+        },
+        {
+            "id": "zero",
+            "args": [0],
+            "expected": false
+        },
+        {
+            "id": "one",
+            "args": [1],
+            "expected": false
+        },
+        {
+            "id": "smallest_prime",
+            "args": [2],
+            "expected": true
+        },
+        {
+            "id": "odd_prime",
+            "args": [3],
+            "expected": true
+        },
+        {
+            "id": "even_composite",
+            "args": [4],
+            "expected": false
+        },
+        {
+            "id": "odd_composite",
+            "args": [21],
+            "expected": false
+        },
+        {
+            "id": "perfect_square",
+            "args": [49],
+            "expected": false
+        },
+        {
+            "id": "larger_prime",
+            "args": [97],
+            "expected": true
+        },
+        {
+            "id": "larger_composite",
+            "args": [221],
+            "expected": false
+        }
+    ]
+}

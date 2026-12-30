@@ -16,6 +16,7 @@ artifacts/
 
 # Agent-generated workspaces
 /workspaces/
+workspaces/
 
 # Distribution / packaging
 .Python
