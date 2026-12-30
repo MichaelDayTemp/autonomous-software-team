@@ -5,21 +5,21 @@ from openai import OpenAI, OpenAIError
 from dotenv import load_dotenv
 from pydantic import ValidationError
 
-from usage_tracker import UsageTracker
-from schemas import ProductRequirements
+from core.usage_tracker import UsageTracker
+from core.schemas import ProductRequirements
 
-from conversation_state import compare_requirements
+from core.conversation_state import compare_requirements
 
-from conversation_state import (
+from core.conversation_state import (
     ConversationState,
     build_context
 )
 
-from ticket_manager import TicketManager
-from tools import TicketToolRegistry
-from agent import Agent
+from core.ticket_manager import TicketManager
+from tools.ticket_tools import TicketToolRegistry
+from agents.agent import Agent
 
-from agent_profiles import (
+from agents.agent_profiles import (
     PRODUCT_MANAGER_INSTRUCTIONS,
     PRODUCT_MANAGER_TICKET_CONFIG
 )

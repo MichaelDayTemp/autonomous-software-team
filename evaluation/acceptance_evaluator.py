@@ -13,7 +13,7 @@ from pydantic import (
     model_validator
 )
 
-from docker_executor import (
+from sandbox.docker_executor import (
     DockerExecutor,
     ExecutionResult
 )

@@ -1,10 +1,10 @@
 
-from tool_registry import (
+from tools.tool_registry import (
     ToolRegistry,
     ToolArguments
 )
 
-from workspace_manager import WorkspaceManager
+from sandbox.workspace_manager import WorkspaceManager
 
 
 class ListFilesArguments(ToolArguments):

@@ -2,14 +2,14 @@
 import json
 import unittest
 
-from schemas import (
+from core.schemas import (
     ProductRequirements,
     FunctionalRequirement
 )
 
-from conversation_state import ConversationState
-from ticket_manager import TicketManager
-from tools import ToolRegistry
+from core.conversation_state import ConversationState
+from core.ticket_manager import TicketManager
+from tools.ticket_tools import ToolRegistry
 
 
 class TestToolRegistry(unittest.TestCase):

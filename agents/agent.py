@@ -1,9 +1,8 @@
+from agents.agent_config import AgentConfig
+from agents.agent_runner import AgentRunner
 
-from agent_config import AgentConfig
-from agent_runner import AgentRunner
-
-from tool_registry import ToolRegistry
-from usage_tracker import UsageTracker
+from tools.tool_registry import ToolRegistry
+from core.usage_tracker import UsageTracker
 
 
 class Agent:

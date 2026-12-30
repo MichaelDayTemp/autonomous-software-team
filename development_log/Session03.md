@@ -11,7 +11,7 @@ Extend the product manager from an LLM-powered requirements generation component
 - Introduced a structured Ticket data model.
 - Implemented a simulated ticket-management system in `ticket_manager.py`.
 - Implemented Pydantic tool argument schemas and a reusable registry in `tools.py`.
-- Implemented bounded multi-step execution in `agent_runner.py`.
+- Implemented bounded multi-step execution in `agents.agent_runner.py`.
 - Integrated model-generated function calls and structured tool results.
 - Introduced explicit authorization for write operations.
 - Implemented duplicate ticket prevention and status updates.

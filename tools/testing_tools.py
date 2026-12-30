@@ -1,10 +1,10 @@
 
-from tool_registry import (
+from tools.tool_registry import (
     ToolRegistry,
     ToolArguments
 )
 
-from test_executor import TestExecutor
+from evaluation.test_executor import TestExecutor
 
 
 class RunTestsArguments(ToolArguments):

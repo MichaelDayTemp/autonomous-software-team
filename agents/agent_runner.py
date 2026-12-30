@@ -1,8 +1,8 @@
 
 import json
 
-from usage_tracker import UsageTracker
-from tool_registry import ToolRegistry
+from core.usage_tracker import UsageTracker
+from tools.tool_registry import ToolRegistry
 
 
 class AgentRunner:

@@ -5,9 +5,9 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from workspace_manager import WorkspaceManager
+from sandbox.workspace_manager import WorkspaceManager
 
-from docker_executor import (
+from sandbox.docker_executor import (
     DockerExecutor,
     ExecutionLimits
 )

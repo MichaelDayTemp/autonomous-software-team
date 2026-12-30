@@ -16,7 +16,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
-from workspace_manager import WorkspaceManager
+from sandbox.workspace_manager import WorkspaceManager
 
 
 class ExecutionError(ValueError):
