@@ -52,7 +52,7 @@ This approach provides greater control over experimental variables and organizat
 
 ## Current Development Status
 
-**Phase 1, Step 2: Complete**
+**Phase 1, Step 3: In Progress (3.1 Complete)**
 
 The project currently provides a functional product manager agent and an autonomous backend developer capable of:
 
@@ -414,6 +414,30 @@ Capabilities include:
 - JSON and CSV report generation.
 - Experimental configuration and repository revision tracking.
 
+
+### 10. Structured Code Review Infrastructure
+
+The framework provides validated communication contracts
+for future independent code review and developer–reviewer
+collaboration.
+
+Implemented functionality includes:
+
+- Structured review decisions and severity levels.
+- Categorized, actionable review findings.
+- Blocking and advisory defect classification.
+- Semantic consistency validation.
+- Revision-specific review records using SHA-256
+  workspace digests.
+- JSON serialization and schema generation.
+- Deterministic validation tests.
+
+Review approval remains separate from trusted independent
+acceptance evaluation.
+
+The independent reviewer agent and collaborative revision
+controller are currently under development.
+
 Recorded metrics include correctness, evaluation coverage, recovery effectiveness, latency, token consumption, API expenditure, sandbox executions, and termination reasons.
 
 ## Repository Structure
@@ -434,12 +458,14 @@ autonomous-software-team/
 │   ├── storage.py
 │   ├── ticket_manager.py
 │   └── usage_tracker.py
+|     
 │
 ├── tools/
 │   ├── tool_registry.py
 │   ├── ticket_tools.py
 │   ├── filesystem_tools.py
 │   ├── execution_tools.py
+│   ├── review_models.py
 │   └── testing_tools.py
 │
 ├── sandbox/
@@ -453,6 +479,7 @@ autonomous-software-team/
 ├── orchestration/
 │   ├── budget.py
 │   ├── development_models.py
+|   ├── review_models.py
 │   └── development_controller.py
 │
 ├── benchmarks/
@@ -926,6 +953,16 @@ The current system does not implement additional budget-aware API retries, Docke
 - [x] 2.6 — Autonomous coding and error recovery
 - [x] 2.7 — Single-agent integration testing and evaluation
 
+#### Step 3 — Multi-Agent Feedback Loop
+
+- [x] 3.1 — Structured code review schemas and contracts
+- [ ] 3.2 — Independent code reviewer agent
+- [ ] 3.3 — Read-only reviewer tools and permissions
+- [ ] 3.4 — Developer–reviewer communication
+- [ ] 3.5 — Collaborative revision controller
+- [ ] 3.6 — Multi-agent testing and failure recovery
+- [ ] 3.7 — Comparative multi-agent benchmarking
+
 #### Upcoming Milestones
 
 - [ ] Architect agent
@@ -1033,7 +1070,7 @@ Carnegie Mellon University — School of Computer Science
 
 ---
 
-**Current milestone:** Phase 1, Step 2 Complete
+**Current milestone:** Phase 1, Step 3 In Progress (3.1 completed)
 
 **Single-agent benchmark:** 54/54 successful trials · 324/324 held-out acceptance cases · $0.071118 estimated API expenditure
 
