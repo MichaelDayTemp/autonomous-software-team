@@ -1,4 +1,4 @@
-# Phase 1 — Step 2.5: Backend Developer Agent
+# Step 2.5: Backend Developer Agent
 
 ## Objective
 
