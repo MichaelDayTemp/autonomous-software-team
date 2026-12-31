@@ -1,559 +1,1040 @@
 # Autonomous Software Team
 
-[![Python Tests](https://github.com/MichaelDayTemp/autonomous-software-team/actions/workflows/tests.yml/badge.svg)](https://github.com/MichaelDayTemp/autonomous-software-team/actions/workflows/tests.yml)
-![Python](https://img.shields.io/badge/Python-3.14-blue)
-![Docker](https://img.shields.io/badge/Docker-Python%203.12-2496ED)
-![License](https://img.shields.io/badge/License-MIT-green)
+An experimental multi-agent software engineering platform designed to investigate how autonomous AI agents can collaborate to design, implement, test, and review software systems.
 
-An experimental AI software engineering framework designed to coordinate specialized LLM-powered agents that transform natural language requirements into implemented, tested, reviewed, and eventually deployed software.
+![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
+![Docker](https://img.shields.io/badge/Execution-Docker-blue)
+![OpenAI](https://img.shields.io/badge/LLM-OpenAI-green)
+![Development](https://img.shields.io/badge/Status-Active_Development-orange)
+![Benchmark](https://img.shields.io/badge/Benchmark-54%2F54_Passed-brightgreen)
 
-The project emphasizes modular architecture, deterministic tool execution, controlled agent permissions, isolated code execution, independent correctness evaluation, and measurable engineering outcomes.
+## Table of Contents
 
-## Overview
+- Project Overview
+- Current Development Status
+- Experimental Results
+- System Architecture
+- Core Features
+- Repository Structure
+- Installation and Setup
+- Running the System
+- Running Benchmarks
+- Testing
+- Security and Resource Management
+- Development Roadmap
+- Current Limitations
+- Development Logs
 
-The long-term objective is to build an autonomous software engineering team composed of six specialized agents:
+## Project Overview
+
+Autonomous Software Team explores the development of AI-native software engineering organizations in which specialized autonomous agents collaborate to build software from natural-language requirements.
+
+The project investigates a broader research question:
+
+> If we were to design a software engineering organization from scratch, knowing that every employee was an AI, would we organize it the same way as a human company?
+
+The initial engineering objective is to establish a functional, reliable, and measurable autonomous software development platform before investigating alternative organizational structures.
+
+The intended system consists of several specialized agents:
 
 | Agent | Responsibility | Status |
 |---|---|---|
-| Product Manager | Requirements analysis, task decomposition, ticket generation and management | Operational |
-| Architect | System architecture, API design, and technical specifications | Planned |
-| Backend Developer | Backend implementation, unit testing, and debugging | Operational |
-| Frontend Developer | User interface implementation | Planned (optional initially) |
-| QA Tester | Independent test generation, execution, and defect identification | Planned |
-| Code Reviewer | Code quality, correctness, and implementation review | Planned |
+| Product Manager | Requirements analysis, task decomposition, and ticket generation | Implemented |
+| Architect | System design, API specifications, and architectural decisions | Planned |
+| Backend Developer | Autonomous implementation, testing, and debugging | Implemented |
+| QA Tester | Independent testing and defect identification | Planned |
+| Code Reviewer | Code quality, correctness, and maintainability review | Planned |
+| Frontend Developer | User interface implementation | Optional |
 
-The current system includes a stateful product manager and reusable infrastructure for filesystem manipulation, restricted Python execution, automated testing, and independent acceptance evaluation. These development tools have been implemented as infrastructure but are not yet integrated into an operational backend developer agent.
+Rather than relying on a pre-existing multi-agent orchestration framework, the project implements its own agent execution, tool authorization, workspace management, sandboxing, resource accounting, and orchestration infrastructure.
 
-## Development Status
+This approach provides greater control over experimental variables and organizational design decisions.
 
-**Phase 1 — Multi-Agent Software Development Team**  
-**Current milestone: Step 2 — Single Autonomous Coding Agent**
+## Current Development Status
 
-| Step | Milestone | Status |
-|---|---|---|
-| 1.1 | LLM API setup and authentication | Implemented |
-| 1.2 | System instructions and inference | Implemented |
-| 1.3 | Token and API cost accounting | Implemented |
-| 1.4 | Structured outputs and Pydantic validation | Implemented |
-| 1.5 | Conversation state and memory management | Implemented |
-| 1.6 | Tool calling and external function execution | Implemented |
-| 2.1 | Shared agent infrastructure | Implemented |
-| 2.2 | Filesystem tools and workspace isolation | Implemented |
-| 2.3 | Restricted Docker execution | Implemented |
-| 2.4 | Automated testing and independent acceptance evaluation | Implemencted |
-| Refactor | Domain-specific Python packages | Implemented |
-| 2.5 | Backend developer agent | Implemented |
-| 2.6 | Autonomous coding and error recovery | Implemented |
-| 2.7 | Single-agent benchmarking and evaluation | Next |
-| Future | Multi-agent orchestration and deployment | Planned |
+**Phase 1, Step 2: Complete**
 
-Multi-agent collaboration, autonomous end-to-end implementation, external Jira integration, and automated deployment are not yet implemented.
+The project currently provides a functional product manager agent and an autonomous backend developer capable of:
 
-## Current Capabilities
+- Interpreting natural-language programming objectives.
+- Inspecting and modifying isolated workspaces.
+- Generating Python implementations and automated unit tests.
+- Executing generated software inside restricted Docker containers.
+- Independently evaluating implementation correctness.
+- Initiating bounded autonomous repair attempts.
+- Enforcing cumulative execution and expenditure thresholds.
+- Recording structured development histories.
+- Conducting reproducible experimental benchmarks.
 
-### Requirements and Project State
+The next development milestone introduces additional specialized agents and multi-agent coordination.
 
-- OpenAI Responses API integration with specialized product manager instructions.
-- Structured requirements generation and validation using Pydantic.
-- Functional requirements with unique identifiers, priorities, and acceptance criteria.
-- Iterative requirements refinement, versioned snapshots, and non-destructive rollback.
-- JSON-based project state persistence and requirement change detection.
-- Local ticket creation, retrieval, assignment, and status management.
-- Duplicate ticket prevention and requirement-to-ticket traceability.
-- Identification of tickets affected by changes in requirements.
+## Experimental Results
 
-### Shared Agent Infrastructure
+### Single-Agent Development Benchmark
 
-- Configurable agents with immutable role definitions, instructions, and execution limits.
-- Reusable, bounded LLM tool-calling loop using the raw OpenAI Responses API.
-- Generic tool registration, schema validation, dispatch, and structured results.
-- Agent-specific tool allowlists and role-level and run-level write authorization.
-- Session-level and per-agent token accounting with model-specific estimated API costs.
-- Composable ticket, filesystem, execution, and testing tool registries.
+The autonomous backend developer was evaluated across nine programming objectives, three difficulty categories, two development configurations, and three repetitions per task and configuration.
 
-### Workspace Management
+The final experiment successfully completed all 54 scheduled trials.
 
-- Task-specific workspaces with controlled file creation, reading, listing, and replacement.
-- Relative path validation, containment checks, and rejection of symbolic links, hard links, and special filesystem objects.
-- Configurable limits on file size, total workspace size, entry count, path length, and nesting depth.
-- UTF-8 text support, logical storage accounting, and temporary-file-based atomic replacement.
-- Validated workspace snapshots for isolated execution.
+| Metric | Result |
+|---|---:|
+| Successful development trials | 54/54 |
+| Held-out task success rate | 100% |
+| Held-out acceptance cases passed | 324/324 |
+| Development acceptance cases passed | 324/324 |
+| Combined acceptance case evaluations passed | 648/648 |
+| API requests | 284 |
+| Input tokens | 439,135 |
+| Output tokens | 54,409 |
+| Total recorded tokens | 493,544 |
+| Sandbox executions | 707 |
+| Mean end-to-end task duration | 11.98 seconds |
+| Mean estimated API cost per task | $0.001317 |
+| Total estimated API expenditure | $0.071118 |
+| Infrastructure errors in final experiment | 0 |
 
-### Restricted Python Execution
+### Experimental Configuration Comparison
 
-- Disposable Docker containers using a dedicated non-root Python image.
-- Read-only execution snapshots rather than writable mounts of live workspaces.
-- Read-only root filesystem, disabled external networking, dropped Linux capabilities, and no-new-privileges policy.
-- Configurable CPU, memory, process, temporary storage, runtime, and captured-output limits.
-- Structured execution results containing exit status, stdout, stderr, and elapsed duration.
-- Explicit container cleanup and fail-closed behavior when cleanup cannot be confirmed.
+Two development configurations were evaluated:
 
-### Automated Testing and Independent Evaluation
+- **Single Attempt:** One permitted outer development attempt.
+- **Autonomous Repair:** Up to four permitted outer development attempts.
 
-- Sandboxed `unittest` discovery and execution using temporary application-generated harnesses.
-- Structured test counts and diagnostics for assertion failures, exceptions, skipped tests, and discovery errors.
-- Rejection of empty test suites, malformed reports, and contradictory exit statuses.
-- Independent function-level acceptance suites with JSON-compatible inputs and expected outputs.
-- Host-side comparison of actual and expected results, with acceptance fixtures kept outside agent workspaces.
-- Consistent source snapshots and separate containers across acceptance cases.
-- Deterministic unit tests, mocked external dependencies, and real Docker integration tests.
+Both configurations use the same underlying developer agent, tool permissions, programming objectives, acceptance criteria, and initial cumulative resource ceilings.
 
-### Backend Developer Agent
+| Metric | Single Attempt | Autonomous Repair |
+|---|---:|---:|
+| Successful trials | 27/27 | 27/27 |
+| Held-out task success rate | 100% | 100% |
+| Held-out acceptance cases passed | 162/162 | 162/162 |
+| Evaluation coverage | 100% | 100% |
+| Mean task duration | 12.12s | 11.84s |
+| Median task duration | 10.96s | 11.12s |
+| Mean estimated API cost | $0.001350 | $0.001284 |
+| Mean API requests | 5.33 | 5.19 |
+| Mean input tokens | 8,385 | 7,879 |
+| Mean output tokens | 1,022 | 993 |
+| Mean sandbox executions | 13.15 | 13.04 |
+| Outer repair attempts | 0 | 0 |
 
-The system supports a specialized backend developer
-agent capable of interpreting natural-language
-programming objectives and interacting with an
-isolated Python development environment.
+### Benchmark Task Catalog
 
-- Role-specific developer instructions.
-- Least-privilege tool authorization.
-- Integrated filesystem, execution, and testing tools.
-- Bounded multi-step agent execution.
-- Automated source code and unit test generation.
-- Sandboxed program and test execution.
-- Independent host-controlled acceptance evaluation.
-- Agent-specific token and cost accounting.
-- Mock-based integration and authorization tests.
+| Programming Task | Difficulty | Successful Trials |
+|---|---|---:|
+| Prime checking | Easy | 6/6 |
+| Whitespace normalization | Easy | 6/6 |
+| Array rotation | Easy | 6/6 |
+| Interval merging | Medium | 6/6 |
+| Run-length encoding | Medium | 6/6 |
+| Bracket validation | Medium | 6/6 |
+| Shortest graph path | Hard | 6/6 |
+| Topological ordering | Hard | 6/6 |
+| Edit distance | Hard | 6/6 |
 
-### Autonomous Development and Error Recovery
+### Performance by Difficulty
 
-The system includes a deterministic development
-controller that manages a specialized backend developer
-agent through bounded implementation, independent
-evaluation, and repair attempts.
+| Difficulty | Successful Trials | Mean Task Duration | Mean Estimated API Cost |
+|---|---:|---:|---:|
+| Easy | 18/18 | 10.82s | $0.001126 |
+| Medium | 18/18 | 11.94s | $0.001357 |
+| Hard | 18/18 | 13.18s | $0.001468 |
 
-Capabilities include:
+### Experimental Findings
 
-- Independent acceptance-based task completion.
-- Bounded autonomous implementation and repair.
-- Cumulative API request and sandbox execution limits.
-- Estimated expenditure and elapsed-time thresholds.
-- Shared execution infrastructure and fail-closed
-  infrastructure failure handling.
-- Deterministic workspace fingerprinting.
-- Repeated unsuccessful workspace detection.
-- Structured development history and termination reasons.
-- Persistent JSON task reports and performance metrics.
+Both development configurations achieved complete success across the current programming benchmark.
 
-Cost and duration thresholds are checked between
-operations and do not represent strict billing or
-wall-clock guarantees.
+No additional outer-loop repair attempts were required during the completed experiment. This suggests a ceiling effect within the current function-level task catalog.
 
-## Architecture
+Consequently, the experiment establishes a functional single-agent baseline but does not establish whether autonomous repair provides a measurable performance advantage on more demanding programming objectives.
+
+Preliminary experiments also exposed several external infrastructure limitations, including API rate-limit errors, API timeouts, and Docker container cleanup verification failures.
+
+The completed experiment succeeded without additional retry or recovery infrastructure. These failure modes remain relevant operational limitations.
+
+Future experiments will introduce more demanding, application-level software engineering tasks to investigate whether agent specialization and collaboration provide measurable benefits.
+
+Detailed experimental methodology, preliminary failures, and per-task measurements are documented in [Development Log 2.7](development_log/2.7-single-agent-evaluation.md).
+
+## System Architecture
+
+### High-Level Architecture
 
 ```mermaid
 flowchart TD
-    U[User objective] --> CLI[Terminal interface]
-    CLI --> PM[Product manager]
-    PM --> API[OpenAI Responses API]
-    PM --> STATE[Versioned project state]
-    CLI --> AG[Configured agent]
-    AG --> AR[Shared agent runner]
-    AR <--> API
-    API --> USAGE[Usage tracker]
-    AR <--> REG[Scoped tool registry]
-    REG --> TICKET[Ticket tools]
-    TICKET --> TM[Ticket manager]
-    STATE --> TICKET
-    REG -. Future developer integration .-> FS[Filesystem tools]
-    REG -. Future developer integration .-> EX[Execution tools]
-    REG -. Future developer integration .-> TEST[Testing tools]
-    FS --> WM[Workspace manager]
-    EX --> DX[Docker executor]
-    TEST --> TE[Test executor]
-    TE --> DX
-    WM --> SNAP[Validated execution snapshot]
-    SNAP --> DX
-    DX --> BOX[Disposable restricted container]
-    AE[Trusted acceptance evaluator] --> DX
-    FIX[Independent acceptance fixtures] --> AE
-    DX --> AE
+    U[Human User] --> PM[Product Manager Agent]
+    PM --> R[Structured Product Requirements]
+    R --> TM[Ticket Manager]
+
+    U --> DC[Development Controller]
+    DC --> BD[Backend Developer Agent]
+
+    PM --> AR[Shared Agent Runner]
+    BD --> AR
+
+    AR --> API[OpenAI Responses API]
+    AR --> TR[Restricted Tool Registry]
+
+    TR --> TM
+    TR --> WM[Workspace Manager]
+    TR --> DE[Docker Executor]
+    TR --> TE[Test Executor]
+
+    TE --> DE
+    DC --> AE[Acceptance Evaluator]
+    AE --> DE
+
+    AE -->|Repair permitted| DC
+    AE -->|Acceptance passed| DR[Development Result]
+
+    AR --> UT[Usage Tracker]
+    DC --> TB[Task Budget]
 ```
 
-Solid lines represent implemented component relationships; dotted lines represent planned integration of the coding tools into a specialized developer agent. The filesystem, execution, and testing subsystems can already be exercised independently through deterministic demonstrations.
+The product manager and autonomous backend developer currently operate through separate workflows. Automatic ticket-driven collaboration between these agents is a future milestone.
 
-### Execution and Evaluation Model
+### Autonomous Development Workflow
 
-The LLM proposes actions. Trusted Python components validate arguments, enforce permissions, manage resources, and execute authorized operations. Generated programs run inside disposable containers rather than directly on the host.
+```mermaid
+flowchart TD
+    A[Natural-Language Objective] --> B[Initialize Workspace and Budget]
+    B --> C[Backend Developer]
+    C --> D[Inspect and Modify Source Files]
+    D --> E[Generate and Execute Unit Tests]
+    E --> F[Independent Acceptance Evaluation]
 
-The system distinguishes three separate outcomes:
+    F --> G{Acceptance Passed?}
 
-| Outcome | Meaning |
+    G -->|Yes| H[Successful Development Result]
+    G -->|No| I{Repair Permitted?}
+
+    I -->|Yes| J[Generate Repair Objective]
+    J --> C
+
+    I -->|No| K[Terminate with Structured Failure]
+
+    H --> L[Record Development History]
+    K --> L
+```
+
+### Benchmarking Architecture
+
+```mermaid
+flowchart TD
+    A[Benchmark Task Catalog] --> B[Seeded Trial Scheduler]
+
+    B --> C[Single Attempt Configuration]
+    B --> D[Autonomous Repair Configuration]
+
+    C --> E[Isolated Development Trial]
+    D --> E
+
+    E --> F[Development Acceptance]
+    F -->|Repair permitted| E
+    F -->|Development terminates| G[Freeze Final Implementation]
+
+    G --> H[Independent Held-Out Evaluation]
+    H --> I[Individual Trial Report]
+
+    I --> J[Statistical Aggregation]
+    J --> K[JSON Summary]
+    J --> L[CSV Export]
+```
+
+Held-out acceptance results are never returned to the developer or used to initiate further repair.
+
+## Core Features
+
+### 1. LLM Integration
+
+- OpenAI Responses API integration.
+- Reusable model inference infrastructure.
+- Configurable agent instructions and roles.
+- Structured outputs using Pydantic.
+- External function calling and tool execution.
+- Token usage and estimated expenditure accounting.
+- Bounded agent execution loops.
+
+### 2. Product Management
+
+The product manager agent translates natural-language product objectives into structured requirements and development tickets.
+
+Capabilities include:
+
+- Structured product requirements.
+- Development task decomposition.
+- Validated ticket generation.
+- Deterministic ticket management.
+- Conversation state persistence.
+- Versioned state snapshots.
+- Revision comparison and rollback.
+
+### 3. Shared Agent Infrastructure
+
+Specialized agents are built using reusable infrastructure rather than independent implementations of LLM execution logic.
+
+Key components include:
+
+| Component | Responsibility |
 |---|---|
-| Tool success | A registered operation was performed successfully |
-| Execution success | A program completed with exit code zero |
-| Evaluation success | The implementation satisfied the selected independent acceptance cases |
+| AgentConfig | Agent identity, instructions, permissions, and execution limits |
+| Agent | Reusable role-based agent abstraction |
+| AgentRunner | Bounded inference and tool-execution loop |
+| ToolRegistry | Tool registration, validation, authorization, and execution |
+| UsageTracker | Token consumption and estimated expenditure accounting |
 
-Developer-generated tests provide diagnostic feedback. Independent acceptance evaluation provides an additional correctness signal and remains under trusted application control.
+Agent-specific tool allowlists and request-level write authorization enforce access restrictions independently of model instructions.
 
-## Project Structure
+### 4. Workspace Management
+
+Each autonomous development task operates within a controlled filesystem workspace.
+
+Workspace capabilities include:
+
+- Relative-path validation.
+- Path traversal prevention.
+- Absolute-path rejection.
+- Symbolic-link and hard-link restrictions.
+- File type validation.
+- UTF-8 content validation.
+- File and workspace size restrictions.
+- Directory depth and entry limits.
+- Atomic file writes.
+- Workspace snapshots and integrity fingerprints.
+
+The workspace manager provides controlled filesystem access without granting agents unrestricted access to the host filesystem.
+
+### 5. Restricted Software Execution
+
+Generated Python software executes inside disposable Docker containers rather than directly on the host operating system.
+
+Execution restrictions include:
+
+- Non-root container execution.
+- Disabled external networking.
+- Read-only root filesystem.
+- Read-only workspace snapshots.
+- Restricted Linux capabilities.
+- No-new-privileges enforcement.
+- CPU and memory restrictions.
+- Process count restrictions.
+- Bounded temporary storage.
+- Execution duration thresholds.
+- Bounded standard output and error capture.
+- Explicit container cleanup and verification.
+
+If container cleanup cannot be confirmed, the executor enters a fail-closed state and terminates affected development operations.
+
+### 6. Automated Testing and Independent Acceptance
+
+The system distinguishes three layers of software evaluation.
+
+| Evaluation Layer | Purpose |
+|---|---|
+| Developer-generated unit tests | Implementation diagnostics and debugging |
+| Independent development acceptance | Task completion decisions and repair feedback |
+| Independent held-out acceptance | Final experimental correctness measurement |
+
+Developer-generated unit tests are not treated as sufficient evidence of task correctness.
+
+Independent acceptance fixtures and expected outputs remain outside the developer's assigned workspace.
+
+Acceptance testing supports structured execution results, host-side expected-output comparisons, and independently evaluated function-level requirements.
+
+### 7. Autonomous Backend Development
+
+The backend developer agent can independently:
+
+- Interpret programming objectives.
+- Inspect workspace contents.
+- Generate and modify Python source code.
+- Generate automated unit tests.
+- Execute implementations within the restricted sandbox.
+- Inspect test results.
+- Diagnose implementation defects.
+- Modify implementations in response to failures.
+- Report development outcomes and limitations.
+
+Available developer tools include:
+
+| Tool | Responsibility |
+|---|---|
+| list_files | Inspect workspace contents |
+| read_file | Read authorized workspace files |
+| write_file | Create or modify authorized workspace files |
+| run_python | Execute Python software within the restricted sandbox |
+| run_tests | Execute developer-generated unit tests |
+
+Independent acceptance evaluation is controlled by trusted host infrastructure rather than exposed as an unrestricted developer tool.
+
+### 8. Autonomous Development Orchestration
+
+A deterministic development controller manages the complete development lifecycle.
+
+Capabilities include:
+
+- Bounded development attempts.
+- Independent acceptance evaluation.
+- Acceptance-driven repair objectives.
+- Cumulative API request accounting.
+- Estimated expenditure thresholds.
+- Cumulative sandbox execution limits.
+- Development duration thresholds.
+- Repeated-state detection.
+- Workspace integrity verification.
+- Structured development histories.
+- Deterministic termination policies.
+
+Possible development outcomes include:
+
+- Successful development.
+- Maximum development attempts reached.
+- Resource budget exhausted.
+- Development stalled.
+- Agent execution error.
+- Infrastructure error.
+
+Task completion is determined by independent acceptance results rather than the developer agent's self-reported success.
+
+### 9. Reproducible Experimental Benchmarking
+
+The benchmarking infrastructure evaluates autonomous software development across repeated programming tasks and alternative development configurations.
+
+Capabilities include:
+
+- Validated benchmark task definitions.
+- Nonoverlapping development and held-out acceptance inputs.
+- Reproducible randomized trial scheduling.
+- Isolated per-trial workspaces and development infrastructure.
+- Controlled configuration comparisons.
+- Separate post-development evaluation budgets.
+- Independent held-out acceptance evaluation.
+- Experiment-wide estimated expenditure thresholds.
+- Structured trial histories.
+- Aggregate statistical analysis.
+- JSON and CSV report generation.
+- Experimental configuration and repository revision tracking.
+
+Recorded metrics include correctness, evaluation coverage, recovery effectiveness, latency, token consumption, API expenditure, sandbox executions, and termination reasons.
+
+## Repository Structure
 
 ```text
 autonomous-software-team/
-├── main.py
+│
 ├── agents/
-│   ├── __init__.py
 │   ├── agent.py
 │   ├── agent_config.py
 │   ├── agent_profiles.py
-│   └── agent_runner.py
+│   ├── agent_runner.py
+│   └── backend_developer.py
+│
 ├── core/
-│   ├── __init__.py
-│   ├── schemas.py
 │   ├── conversation_state.py
+│   ├── schemas.py
 │   ├── storage.py
 │   ├── ticket_manager.py
 │   └── usage_tracker.py
+│
 ├── tools/
-│   ├── __init__.py
 │   ├── tool_registry.py
 │   ├── ticket_tools.py
 │   ├── filesystem_tools.py
 │   ├── execution_tools.py
 │   └── testing_tools.py
+│
 ├── sandbox/
-│   ├── __init__.py
 │   ├── workspace_manager.py
 │   └── docker_executor.py
+│
 ├── evaluation/
-│   ├── __init__.py
 │   ├── test_executor.py
 │   └── acceptance_evaluator.py
+│
+├── orchestration/
+│   ├── budget.py
+│   ├── development_models.py
+│   └── development_controller.py
+│
+├── benchmarks/
+│   ├── models.py
+│   ├── task_catalog.py
+│   ├── runner.py
+│   ├── statistics.py
+│   └── run_benchmark.py
+│
+├── acceptance_suites/
+│   └── prime_checker.json
+│
 ├── demos/
-│   ├── __init__.py
 │   ├── workspace_demo.py
 │   ├── execution_demo.py
-│   └── testing_demo.py
-├── acceptance_suites/
-│   └── calculator.json
+│   ├── testing_demo.py
+│   ├── backend_developer_demo.py
+│   └── autonomous_development_demo.py
+│
 ├── docker/
 │   └── Dockerfile
+│
 ├── tests/
+│
 ├── development_log/
-├── workspaces/                 # Generated locally; ignored by Git
-├── .github/workflows/tests.yml
+│
+├── workspaces/
+│
+├── .github/
+│   └── workflows/
+│       └── tests.yml
+│
+├── main.py
+├── requirements.txt
 ├── .env.example
 ├── .gitignore
-├── requirements.txt
-├── LICENSE
 └── README.md
 ```
 
+### Package Responsibilities
+
 | Package | Responsibility |
 |---|---|
-| `agents` | Agent configuration, role profiles, and LLM execution |
-| `core` | Data contracts, project state, tickets, storage, and usage accounting |
-| `tools` | Tool schemas, registration, dispatch, and authorization |
-| `sandbox` | Workspace management and restricted Docker execution |
-| `evaluation` | Automated testing and independent acceptance evaluation |
-| `demos` | Deterministic demonstrations of individual subsystems |
-| `tests` | Regression, security, unit, and integration tests |
+| agents/ | Agent roles and shared inference infrastructure |
+| core/ | State management, schemas, persistence, and resource accounting |
+| tools/ | Tool definitions, authorization, and execution |
+| sandbox/ | Controlled filesystem access and restricted software execution |
+| evaluation/ | Automated testing and independent acceptance evaluation |
+| orchestration/ | Development lifecycle management and resource budgets |
+| benchmarks/ | Experimental scheduling, evaluation, and statistical analysis |
+| demos/ | Standalone infrastructure and agent demonstrations |
+| tests/ | Automated unit and integration tests |
+| development_log/ | Engineering decisions, milestones, and experimental results |
 
-## Installation
+Package initialization files are omitted from the directory tree for readability.
+
+## Technologies
+
+| Technology | Purpose |
+|---|---|
+| Python | Primary implementation language |
+| OpenAI Responses API | LLM inference and function calling |
+| Pydantic | Structured data and schema validation |
+| Docker | Restricted software execution |
+| unittest | Automated software testing |
+| python-dotenv | Environment variable configuration |
+| JSON | Structured persistence and experimental reports |
+| CSV | Experimental data export |
+| Git | Version control |
+| GitHub Actions | Continuous integration |
+
+The project intentionally avoids external multi-agent orchestration frameworks to retain direct control over agent behavior, permissions, resource allocation, and experimental architecture.
+
+## Installation and Setup
 
 ### Prerequisites
 
-- Python 3.14 (host framework and CI environment)
-- Git
-- Docker Desktop on macOS or a compatible local Docker Engine on Linux
-- An OpenAI API key and supported model for live product manager interactions
+- Python 3.12 or later.
+- Git.
+- Docker Desktop or a compatible Docker environment.
+- An OpenAI API key with sufficient API credits.
+- Internet access for LLM inference.
 
-The Docker execution image uses Python 3.12. Generated applications should be compatible with this version. The subprocess capture implementation targets POSIX environments (macOS and Linux).
-
-### Python Environment
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/MichaelDayTemp/autonomous-software-team.git
-cd autonomous-software-team
 
-python3.14 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+cd autonomous-software-team
 ```
 
-### API Configuration
+### 2. Create a Virtual Environment
+
+```bash
+python3 -m venv .venv
+
+source .venv/bin/activate
+```
+
+### 3. Install Dependencies
+
+```bash
+python -m pip install --upgrade pip
+
+pip install -r requirements.txt
+```
+
+### 4. Configure Environment Variables
+
+Create a local environment configuration:
 
 ```bash
 cp .env.example .env
 ```
 
-Configure `.env` using a model supported by your account and by the project's usage tracker:
+Configure the required variables:
 
-```dotenv
-OPENAI_API_KEY=your_api_key
-OPENAI_MODEL=your_supported_model
+```env
+OPENAI_API_KEY=your_api_key_here
+OPENAI_MODEL=your_supported_model_here
 ```
 
-Never commit API keys or other credentials. Live API access is required only for LLM-powered interactions, not for deterministic demonstrations or automated tests.
+The configured model must be supported by the project's usage tracker.
 
-### Docker Setup
+Never commit API credentials or the local `.env` file to version control.
 
-Start Docker Desktop or your local Docker Engine, then build the sandbox image from the repository root:
+### 5. Build the Restricted Execution Image
+
+Ensure Docker is running:
 
 ```bash
 docker info
-docker build -t autonomous-python-sandbox:1.0 docker/
 ```
 
-The execution engine expects the image to be available locally and does not automatically pull images during generated-code execution.
-
-## Usage
-
-Run all commands from the repository root with the virtual environment activated.
-
-### Backend Developer Demonstration
-
-Start Docker and build the sandbox image if necessary.
+Build the execution image:
 
 ```bash
 docker build -t autonomous-python-sandbox:1.0 docker/
 ```
 
-Run the backend developer demonstration:
+Verify the image:
 
 ```bash
-python -m demos.backend_developer_demo
+docker image inspect autonomous-python-sandbox:1.0
 ```
 
-The demonstration assigns a Python programming
-objective to the backend developer and independently
-evaluates the generated implementation.
-
-Generated workspaces are retained locally for
-inspection. This demonstration incurs API costs.
-
-Automatic acceptance-driven repair is not yet
-implemented.
-
-
-### Autonomous Development Demonstration
-
-Ensure Docker Desktop is running and the sandbox image
-has been built.
-
-```bash
-docker build -t autonomous-python-sandbox:1.0 docker/
-```
-
-Execute the autonomous development demonstration:
-
-```bash
-python -m demos.autonomous_development_demo
-```
-
-The controller assigns a programming objective to the
-backend developer, independently evaluates the generated
-implementation, and initiates repair attempts when
-necessary.
-
-Development terminates when acceptance passes or a
-defined resource or failure condition is reached.
-
-Generated source files and structured development
-reports are retained under workspaces/.
-
-The demonstration incurs API costs.
+## Running the System
 
 ### Product Manager
+
+Run the product management application:
 
 ```bash
 python main.py
 ```
 
-Example interaction (illustrative):
-
-```text
-Describe or modify your application:
-Create a homework tracker for college students.
-
-Requirements version: 1
-
-Describe or modify your application:
-Add assignment deadlines and reminder functionality.
-
-Requirements version: 2
-```
-
-The product manager generates structured requirements, maintains revision history, and records estimated API expenditure.
-
-### Terminal Commands
-
-| Command | Description |
-|---|---|
-| `show` | Display the current requirements |
-| `history` | Display requirements revision history |
-| `rollback VERSION` | Restore an earlier revision as a new version |
-| `save` | Save project state |
-| `load` | Restore saved project state |
-| `reset` | Clear current in-memory project state |
-| `tickets` | Display local development tickets |
-| `task OBJECTIVE` | Run a tool-enabled product manager objective |
-| `exit` | Terminate the application |
-
-Example ticket objective:
-
-```text
-task Create a development ticket for FR-001.
-```
-
-Use an existing functional requirement identifier and approve state-changing operations when prompted. Ticket management is currently local and simulated, not connected to Jira.
-
-### Deterministic Demonstrations
+### Workspace Management Demonstration
 
 ```bash
-# Controlled file operations
 python -m demos.workspace_demo
+```
 
-# Restricted Python execution (requires Docker)
+Demonstrates controlled file creation, reading, modification, workspace inspection, and filesystem restrictions.
+
+### Restricted Execution Demonstration
+
+```bash
 python -m demos.execution_demo
+```
 
-# Unit testing and independent evaluation (requires Docker)
+Demonstrates restricted Python execution within disposable Docker containers.
+
+### Automated Testing Demonstration
+
+```bash
 python -m demos.testing_demo
 ```
 
-These demonstrations do not require LLM API calls.
+Demonstrates automated unit testing and independent acceptance evaluation.
 
-The testing demonstration illustrates why developer-generated tests alone are insufficient:
+### Backend Developer Demonstration
 
-| Implementation | Developer tests | Independent acceptance cases |
-|---|---:|---:|
-| Incorrect addition function using subtraction | 1/1 | 1/5 |
-| Corrected addition function | 1/1 | 5/5 |
+```bash
+python -m demos.backend_developer_demo
+```
 
-These are the expected outcomes of the demonstration fixtures, not benchmark results from an autonomous agent.
+Demonstrates autonomous implementation and testing of a Python programming objective.
 
-## Testing and Continuous Integration
+### Autonomous Development Demonstration
 
-The project uses Python's `unittest` framework, mocked external dependencies, temporary workspaces, fault injection, and Docker integration tests.
+```bash
+python -m demos.autonomous_development_demo
+```
 
-### Standard Test Suite
+Demonstrates the complete bounded autonomous development workflow, including:
+
+- Programming objective interpretation.
+- Workspace initialization.
+- Autonomous implementation.
+- Developer-generated testing.
+- Independent acceptance evaluation.
+- Conditional autonomous repair.
+- Resource accounting.
+- Structured development result generation.
+
+Live agent demonstrations incur OpenAI API charges.
+
+## Running Benchmarks
+
+The benchmarking command-line interface supports configurable tasks, difficulty categories, experimental conditions, repetition counts, scheduling seeds, and estimated expenditure thresholds.
+
+### Preview an Experiment
+
+```bash
+python -m benchmarks.run_benchmark --dry-run
+```
+
+Dry-run mode displays the planned experimental schedule without executing model requests or Docker workloads.
+
+### Run a Single Programming Task
+
+```bash
+python -m benchmarks.run_benchmark \
+    --task prime_checker \
+    --condition single_attempt \
+    --repetitions 1
+```
+
+### Compare Both Development Configurations
+
+```bash
+python -m benchmarks.run_benchmark \
+    --task prime_checker \
+    --condition both \
+    --repetitions 3
+```
+
+This schedules six development trials.
+
+### Run a Difficulty-Specific Benchmark
+
+```bash
+python -m benchmarks.run_benchmark \
+    --difficulty hard \
+    --repetitions 3 \
+    --max-experiment-cost 1.00
+```
+
+This schedules eighteen development trials across the three hard-category programming objectives.
+
+### Run the Complete Benchmark
+
+```bash
+python -m benchmarks.run_benchmark \
+    --repetitions 3 \
+    --seed 42 \
+    --max-experiment-cost 2.00
+```
+
+This schedules 54 trials across nine programming tasks, two experimental configurations, and three repetitions.
+
+### Prevent System Sleep on macOS
+
+For long-running experiments on macOS, idle system sleep can be prevented using:
+
+```bash
+caffeinate -i python -m benchmarks.run_benchmark \
+    --repetitions 3 \
+    --seed 42 \
+    --max-experiment-cost 2.00
+```
+
+This is recommended when conducting extended benchmark experiments on a laptop.
+
+### Command-Line Arguments
+
+| Argument | Purpose |
+|---|---|
+| --task | Select a specific programming task |
+| --difficulty | Select easy, medium, or hard tasks |
+| --condition | Select single_attempt, autonomous_repair, or both |
+| --repetitions | Number of trials per task and configuration |
+| --seed | Randomized trial scheduling seed |
+| --max-experiment-cost | Estimated experiment expenditure threshold |
+| --dry-run | Preview the experiment without executing it |
+
+### Benchmark Artifacts
+
+Generated experiment artifacts are retained under:
+
+```text
+workspaces/benchmarks/
+```
+
+Example experiment structure:
+
+```text
+experiment_<id>/
+│
+├── manifest.json
+├── summary.json
+├── trials.csv
+│
+├── prime_checker__single_attempt__r001/
+│   ├── trial_result.json
+│   └── source/
+│       ├── solution.py
+│       └── tests/
+│
+├── prime_checker__autonomous_repair__r001/
+│   ├── trial_result.json
+│   └── source/
+│
+└── ...
+```
+
+| Artifact | Purpose |
+|---|---|
+| manifest.json | Experimental configuration, fixtures, and planned schedule |
+| summary.json | Aggregate experimental statistics |
+| trials.csv | Tabular experimental measurements |
+| trial_result.json | Individual development and evaluation history |
+| source/ | Generated implementations and developer tests |
+
+Completed trial reports remain available when an experiment terminates prematurely.
+
+Automatic resumption of interrupted experiments is not currently implemented.
+
+## Testing
+
+The project includes deterministic unit tests, mocked agent execution tests, real Docker integration tests, and full-stack autonomous development and benchmarking integration tests.
+
+All automated regression and Docker-enabled integration tests pass.
+
+### Standard Regression Suite
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Docker integration tests are skipped by default. No live OpenAI API calls are required.
+### Complete Docker-Enabled Regression Suite
+
+```bash
+RUN_DOCKER_TESTS=1 \
+python -m unittest discover -s tests -v
+```
 
 ### Docker Integration Tests
 
 ```bash
-RUN_DOCKER_TESTS=1 python -m unittest discover -s tests -p 'test_*integration.py' -v
+RUN_DOCKER_TESTS=1 \
+python -m unittest discover \
+    -s tests \
+    -p "test_*integration.py" \
+    -v
 ```
 
-### Complete Regression Suite
+### Benchmark-Specific Tests
 
 ```bash
-RUN_DOCKER_TESTS=1 python -m unittest discover -s tests -v
+RUN_DOCKER_TESTS=1 \
+python -m unittest discover \
+    -s tests \
+    -p "test_benchmark*.py" \
+    -v
 ```
 
-### Test Inventory
+The benchmarking milestone introduces 45 additional automated test methods.
 
-| Component | Tests |
+| Benchmark Test Category | Test Methods |
 |---|---:|
-| Usage accounting | 7 |
-| Data schema validation | 11 |
-| Conversation state | 14 |
-| Ticket management | 13 |
-| Ticket tool registry | 8 |
-| Agent runner | 4 |
-| Generic tool registry | 6 |
-| Agent abstraction | 5 |
-| Workspace management | 25 |
-| Filesystem tools | 9 |
-| Docker executor and harness regression | 17 |
-| Execution tools | 5 |
-| Docker execution integration | 8 |
-| Structured test executor | 12 |
-| Testing tools | 5 |
-| Independent acceptance evaluator | 12 |
-| Testing integration | 9 |
-| **Total expected tests** | **170** |
+| Task catalog and scheduling | 16 |
+| Statistical analysis | 14 |
+| Benchmark runner | 12 |
+| Full-stack Docker integration | 3 |
+| Total | 45 |
 
-The target inventory consists of 153 deterministic tests and 17 Docker integration tests. All 17 Docker integration tests passed in the latest reported local run; full regression verification is pending resolution and retesting of package-import issues.
+Full-stack integration tests verify successful autonomous development, independent acceptance-driven repair, held-out evaluation, and detection of implementations that satisfy development acceptance without generalizing.
 
-GitHub Actions is configured to test Python application logic and Docker integration in separate jobs, including sandbox image construction and container cleanup verification. See the [Actions dashboard](https://github.com/MichaelDayTemp/autonomous-software-team/actions) for current CI results.
+Automated regression tests use mocked LLM responses and do not require live OpenAI API requests.
 
-## Security Model and Limitations
+Live experimental evaluation is performed separately through the benchmarking command-line interface.
 
-This project uses defense in depth rather than relying on model instructions to enforce security. Its current execution environment is intended for controlled educational workloads, not arbitrary malicious-code execution in production.
+### Continuous Integration
 
-| Boundary | Current safeguards |
-|---|---|
-| Agent authorization | Explicit tool allowlists and write approval |
-| Filesystem | Validated relative paths, link rejection, workspace quotas |
-| Execution | Disposable non-root containers, read-only snapshots, restricted networking and privileges |
-| Resources | Per-run CPU, memory, process, runtime, temporary storage, and output limits |
-| Evaluation | Host-controlled expected outputs and independent source snapshots |
+GitHub Actions provides automated regression testing for repository changes.
 
-Known limitations:
+The continuous integration workflow verifies deterministic application behavior and Docker-enabled execution infrastructure.
 
-- Docker isolation is not equivalent to a hardened malicious-code sandbox; kernel and runtime vulnerabilities remain possible.
-- Workspace validation assumes a controlled single-manager environment without hostile concurrent host filesystem modifications.
-- Execution limits are per run; cumulative agent-session budgets and persistent recovery remain future work.
-- Container images are version-tagged rather than pinned by digest.
-- Persistent runtime-generated artifacts and arbitrary dependency installation are not supported.
-- Developer test reports can be influenced by generated code running in the same interpreter and are not tamper-proof.
-- Acceptance testing currently supports simple function-level tasks and strict JSON equality. Public fixtures are not secret, and finite test suites do not prove universal correctness.
-- Multi-agent coordination, autonomous debugging, and production deployment are not yet implemented.
+## Security and Resource Management
 
-## Technology Stack
+The system follows a defense-in-depth approach to autonomous software execution.
 
-| Technology | Purpose |
-|---|---|
-| Python | Core framework and application logic |
-| OpenAI Responses API | Model inference and function calling |
-| Pydantic | Structured data contracts and validation |
-| python-dotenv | Local environment configuration |
-| pathlib / subprocess / selectors | Filesystem and process management |
-| Docker | Restricted execution environments |
-| unittest / unittest.mock | Deterministic tests and integration testing |
-| JSON | Project persistence, tool results, and acceptance fixtures |
-| Git / GitHub Actions | Version control and continuous integration |
+### Tool Authorization
 
-The project currently uses custom agent execution and tool registration abstractions rather than a high-level agent SDK, providing direct control over execution behavior and an opportunity to study the underlying engineering mechanisms.
+Agent permissions are enforced through:
 
-## Roadmap
+- Agent-specific tool allowlists.
+- Validated tool arguments.
+- Request-level write authorization.
+- Deterministic host-side permission checks.
+- Restricted access to trusted evaluation infrastructure.
 
-### Step 2 — Single Autonomous Coding Agent
+Model instructions supplement these restrictions but are not treated as the primary security mechanism.
 
-- [x] Shared agent infrastructure
-- [x] Controlled filesystem tools
-- [x] Restricted Docker execution
-- [x] Automated testing and independent acceptance evaluation
-- [ ] Specialized backend developer agent
-- [ ] Iterative implementation, debugging, and failure recovery
-- [ ] Cumulative execution and financial safeguards
-- [ ] Reproducible single-agent benchmark
+### Execution Isolation
 
-### Future Multi-Agent Development
+Generated software is executed exclusively through the restricted Docker execution environment.
 
-- Specialized architect, QA, code reviewer, and optional frontend agents.
-- Structured task delegation, dependency management, and inter-agent communication.
-- Coordination of requirements, architecture, implementation, testing, and review artifacts.
-- External project management integration and controlled deployment workflows.
-- Evaluation of correctness, reliability, latency, cost, and coordination overhead.
+Agent-generated source code, tool outputs, and test reports are treated as untrusted.
 
-## Research Direction
+Trusted acceptance fixtures and experimental reports remain outside the developer's assigned workspace.
 
-The longer-term research question motivating this project is:
+### Resource Management
 
-> If a software engineering organization were designed from scratch with AI agents rather than human employees, would traditional human organizational structures still be optimal?
+The system provides bounded resource accounting across multiple execution levels:
 
-The initial engineering milestone establishes a working single-agent baseline. Subsequent experiments may compare alternative organizational structures, communication protocols, role specialization, and orchestration strategies using consistent acceptance suites and resource accounting.
+```text
+Individual Model Request
+        ↓
+Agent Execution Loop
+        ↓
+Development Task Budget
+        ↓
+Experiment Expenditure Threshold
+```
 
-No comparative research findings or autonomous-agent benchmark results are claimed at this stage.
+Resource controls include:
 
-## Development Documentation
+- Maximum agent execution steps.
+- Maximum development attempts.
+- Cumulative API request limits.
+- Estimated API expenditure thresholds.
+- Cumulative sandbox execution limits.
+- Development duration thresholds.
+- Individual container execution restrictions.
+- Bounded filesystem and execution output.
 
-Engineering decisions, implementation progress, testing results, and known limitations are recorded in the [development log](development_log/). GitHub issues and milestones track planned work, and changes are developed through feature branches and pull requests.
+Estimated expenditure and duration thresholds are enforced at operation boundaries and do not constitute strict provider-level billing or wall-clock guarantees.
+
+### Failure Handling
+
+Infrastructure uncertainty is treated differently from ordinary implementation failure.
+
+Incorrect implementations may initiate bounded repair attempts.
+
+Infrastructure failures, including unconfirmed Docker container cleanup, terminate affected operations rather than allowing execution to continue under uncertain conditions.
+
+The current system does not implement additional budget-aware API retries, Docker cleanup retry recovery, or automatic benchmark resumption.
+
+## Development Roadmap
+
+### Phase 1 — Multi-Agent Software Development Team
+
+#### Step 1 — LLM and Agent Fundamentals
+
+- [x] 1.1 — LLM API setup and authentication
+- [x] 1.2 — System instructions and inference
+- [x] 1.3 — Token usage and API cost accounting
+- [x] 1.4 — Structured outputs and schema validation
+- [x] 1.5 — Conversation state and memory management
+- [x] 1.6 — Tool calling and external function execution
+
+#### Step 2 — Single Autonomous Coding Agent
+
+- [x] 2.1 — Shared agent infrastructure
+- [x] 2.2 — Filesystem tools and workspace isolation
+- [x] 2.3 — Restricted Docker code execution
+- [x] 2.4 — Automated testing and independent acceptance
+- [x] 2.5 — Backend developer agent
+- [x] 2.6 — Autonomous coding and error recovery
+- [x] 2.7 — Single-agent integration testing and evaluation
+
+#### Upcoming Milestones
+
+- [ ] Architect agent
+- [ ] QA tester agent
+- [ ] Code reviewer agent
+- [ ] Optional frontend developer agent
+- [ ] Agent communication protocols
+- [ ] Task dependency management
+- [ ] Shared artifact management
+- [ ] Multi-agent orchestration
+- [ ] End-to-end autonomous application development
+- [ ] Multi-agent system evaluation
+
+### Future Research Directions
+
+Following the development of a functional multi-agent software engineering system, the project will investigate alternative AI-native organizational structures.
+
+Potential research directions include:
+
+- Single-agent versus multi-agent development.
+- Hierarchical versus decentralized coordination.
+- Agent specialization versus generalist development.
+- Organizational communication overhead.
+- Task allocation and dependency management.
+- Resource efficiency under constrained computational budgets.
+- Parallel and distributed agent execution.
+- Organizational structure and software correctness.
+- The relationship between team complexity and task complexity.
+
+Experimental comparisons will evaluate correctness, cost, latency, coordination overhead, recovery effectiveness, and reliability across increasingly demanding software engineering objectives.
+
+### Future Infrastructure Improvements
+
+- [ ] Budget-aware API retry mechanisms
+- [ ] Bounded Docker cleanup recovery
+- [ ] Resumable benchmark experiments
+- [ ] Separate retry and infrastructure latency metrics
+- [ ] Concurrent benchmark execution
+- [ ] Application-level programming benchmarks
+- [ ] Property-based acceptance evaluation
+- [ ] Larger and private held-out acceptance suites
+
+## Current Limitations
+
+- Full multi-agent collaboration has not yet been implemented.
+- The current developer primarily targets Python standard-library programming objectives.
+- The initial benchmark consists of nine relatively small function-level tasks.
+- Benchmark success does not establish general software engineering competence.
+- Difficulty categories have not been empirically calibrated.
+- Exact-output acceptance evaluation does not verify every nonfunctional requirement.
+- Held-out fixtures are excluded from developer runtime feedback but are not guaranteed confidential or free from training-data contamination.
+- Repeated trials of the same programming objective are not necessarily statistically independent.
+- No outer-loop repair attempts were required in the completed benchmark, preventing direct measurement of live repair effectiveness.
+- Model responses and external service latency remain nondeterministic.
+- API rate-limit errors and timeouts may terminate development experiments.
+- Docker cleanup verification failures require infrastructure inspection.
+- Interrupted benchmark experiments cannot yet resume automatically.
+- Benchmark execution is sequential.
+- Estimated API expenditure is based on recorded token usage rather than independently reconciled provider billing.
+- Resource thresholds are not strict billing or wall-clock guarantees.
+- Workspace restrictions assume a controlled host environment.
+- Docker isolation is intended for controlled educational workloads and is not a production-grade hostile-code execution sandbox.
+
+## Development Logs
+
+Development progress, engineering decisions, implementation trade-offs, testing results, and experimental observations are documented in the [development_log/](development_log/) directory.
+
+Each development milestone records:
+
+- Objectives and learning goals.
+- Implemented infrastructure.
+- Architectural decisions.
+- Automated testing results.
+- Experimental measurements.
+- Observed failures and limitations.
+- Subsequent development priorities.
+
+The most recent completed milestone is:
+
+[Phase 1 — Step 2.7: Single-Agent Integration Testing and Evaluation](development_log/2.7-single-agent-evaluation.md)
+
+## Project Philosophy
+
+The project prioritizes:
+
+- Understanding fundamental agent infrastructure before introducing abstraction frameworks.
+- Deterministic engineering controls over prompt-only enforcement.
+- Explicit separation between agent behavior and trusted orchestration.
+- Independent software correctness evaluation.
+- Controlled resource consumption.
+- Reproducible experimental procedures.
+- Incremental development with automated regression testing.
+- Transparent documentation of failures and limitations.
+- Quantitative evaluation before architectural conclusions.
+
+The ultimate goal is not simply to construct a team of AI agents, but to establish an experimental platform for understanding how autonomous software engineering organizations should be designed.
 
 ## Author
 
-Michael Day — Carnegie Mellon University, School of Computer Science.
+Michael Day
 
-Independent software engineering and agentic AI project.
+Carnegie Mellon University — School of Computer Science
 
-## License
+[GitHub](https://github.com/MichaelDayTemp)
 
-This project is licensed under the [MIT License](LICENSE).
+---
+
+**Current milestone:** Phase 1, Step 2 Complete
+
+**Single-agent benchmark:** 54/54 successful trials · 324/324 held-out acceptance cases · $0.071118 estimated API expenditure
+
+**Next milestone:** Specialized agents and multi-agent collaboration
