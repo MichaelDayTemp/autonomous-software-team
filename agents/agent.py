@@ -1,8 +1,10 @@
+from pydantic import BaseModel
 from agents.agent_config import AgentConfig
 from agents.agent_runner import AgentRunner
 
 from tools.tool_registry import ToolRegistry
 from core.usage_tracker import UsageTracker
+
 
 from orchestration.budget import TaskBudget
 
@@ -34,7 +36,8 @@ class Agent:
     def run(
         self,
         objective: str,
-        allow_writes: bool = False
+        allow_writes: bool = False,
+        response_schema: type[BaseModel] | None = None
     ) -> str:
 
         if not objective.strip():
@@ -46,10 +49,18 @@ class Agent:
             self.config.can_write and allow_writes
         )
 
+        response_options = {}
+
+        if response_schema is not None:
+            response_options["response_schema"] = (
+                response_schema
+            )
+
         return self.runner.run(
             objective=objective,
             instructions=self.config.instructions,
             agent_name=self.config.name,
             max_steps=self.config.max_steps,
-            allow_writes=effective_write_permission
+            allow_writes=effective_write_permission,
+            **response_options
         )

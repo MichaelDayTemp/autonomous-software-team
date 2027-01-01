@@ -4,6 +4,7 @@ import json
 from core.usage_tracker import UsageTracker
 from tools.tool_registry import ToolRegistry
 from orchestration.budget import TaskBudget
+from pydantic import BaseModel
 
 class AgentStepLimitExceeded(RuntimeError):
     """The agent exhausted its allocated model iterations."""
@@ -31,7 +32,8 @@ class AgentRunner:
         instructions: str,
         agent_name: str,
         max_steps: int = 12,
-        allow_writes: bool = False
+        allow_writes: bool = False,
+        response_schema: type[BaseModel] | None = None
     ) -> str:
 
         if max_steps < 1:
@@ -42,6 +44,19 @@ class AgentRunner:
         previous_response_id = None
 
         next_input = objective
+
+        request_options = {}
+
+        if response_schema is not None:
+
+            request_options["text"] = {
+                "format": {
+                    "type": "json_schema",
+                    "name": response_schema.__name__,
+                    "schema": response_schema.model_json_schema(),
+                    "strict": True
+                }
+            }
 
         for step in range(max_steps):
 
@@ -58,7 +73,8 @@ class AgentRunner:
                 tool_choice="auto",
                 parallel_tool_calls=False,
                 max_output_tokens=2000,
-                store=True
+                store=True,
+                **request_options
             )
 
             if response.usage is not None:
@@ -86,6 +102,20 @@ class AgentRunner:
                     f"Agent response incomplete: "
                     f"{response.status}"
                 )
+
+            if response_schema is not None:
+
+                refused = any(
+                    content.type == "refusal"
+                    for item in response.output
+                    if item.type == "message"
+                    for content in item.content
+                )
+
+                if refused:
+                    raise RuntimeError(
+                        "Agent refused to generate the structured response."
+                    )
 
             calls = [
                 item
