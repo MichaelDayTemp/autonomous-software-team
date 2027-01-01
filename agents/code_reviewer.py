@@ -204,5 +204,6 @@ def create_code_reviewer(
         model=model,
         tracker=tracker,
         registry=registry,
-        budget=budget
+        budget=budget,
+        workspace=workspace
     )

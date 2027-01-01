@@ -1,7 +1,8 @@
 from agents.agent import Agent
 
 from agents.agent_profiles import (
-    BACKEND_DEVELOPER_CONFIG
+    BACKEND_DEVELOPER_CONFIG,
+    REVIEW_REVISION_DEVELOPER_CONFIG
 )
 
 from core.usage_tracker import (
@@ -56,7 +57,9 @@ def create_backend_developer(
     tracker: UsageTracker,
     workspace: WorkspaceManager,
     executor: DockerExecutor | None = None,
-    budget: TaskBudget | None = None
+    budget: TaskBudget | None = None,
+    *,
+    for_review_revision: bool = False
 ) -> Agent:
 
     if model not in MODEL_PRICING:
@@ -107,12 +110,19 @@ def create_backend_developer(
         executor=executor,
         test_executor=test_executor
     )
+    
+    config = (
+        REVIEW_REVISION_DEVELOPER_CONFIG
+        if for_review_revision
+        else BACKEND_DEVELOPER_CONFIG
+    )
 
     return Agent(
-        config=BACKEND_DEVELOPER_CONFIG,
+        config=config,
         client=client,
         model=model,
         tracker=tracker,
         registry=registry,
-        budget=budget
+        budget=budget,
+        workspace=workspace
     )
