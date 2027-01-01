@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from sandbox.workspace_manager import WorkspaceManager
 from agents.agent_config import AgentConfig
 from agents.agent_runner import AgentRunner
 
@@ -18,10 +19,12 @@ class Agent:
         model: str,
         tracker: UsageTracker,
         registry: ToolRegistry,
-        budget: TaskBudget | None = None
+        budget: TaskBudget | None = None,
+        workspace: WorkspaceManager | None = None
     ):
 
         self.config = config
+        self.workspace = workspace
 
         self.runner = AgentRunner(
             client=client,
