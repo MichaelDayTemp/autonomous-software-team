@@ -5,7 +5,8 @@ from pydantic import ValidationError
 from agents.agent import Agent
 
 from agents.agent_profiles import (
-    CODE_REVIEWER_CONFIG
+    CODE_REVIEWER_CONFIG,
+    WORKSPACE_REVIEWER_CONFIG
 )
 
 from core.review_schemas import CodeReview
@@ -17,7 +18,13 @@ from core.usage_tracker import (
 
 from orchestration.budget import TaskBudget
 
+from sandbox.workspace_manager import WorkspaceManager
+
 from tools.tool_registry import ToolRegistry
+
+from tools.filesystem_tools import (
+    FilesystemToolRegistry
+)
 
 
 class InvalidReviewOutput(RuntimeError):
@@ -26,11 +33,44 @@ class InvalidReviewOutput(RuntimeError):
 
 class CodeReviewer(Agent):
 
+    def _request_review(
+        self,
+        review_input: dict
+    ) -> CodeReview:
+
+        response = self.run(
+            objective=json.dumps(
+                review_input,
+                indent=2
+            ),
+            allow_writes=False,
+            response_schema=CodeReview
+        )
+
+        try:
+
+            return CodeReview.model_validate_json(
+                response
+            )
+
+        except ValidationError as error:
+
+            raise InvalidReviewOutput(
+                "The reviewer returned an invalid code review."
+            ) from error
+
     def review(
         self,
         objective: str,
         implementation_evidence: str
     ) -> CodeReview:
+
+        if self.config.allowed_tools:
+
+            raise ValueError(
+                "Use review_workspace() for "
+                "workspace-enabled reviewers."
+            )
 
         if not objective.strip():
 
@@ -51,40 +91,83 @@ class CodeReviewer(Agent):
                 ]
             )
 
-        review_input = json.dumps(
-            {
-                "programming_objective": objective,
-                "implementation_evidence": (
-                    implementation_evidence
-                )
-            },
-            indent=2
-        )
+        return self._request_review({
+            "programming_objective": objective,
+            "implementation_evidence": (
+                implementation_evidence
+            )
+        })
 
-        response = self.run(
-            objective=review_input,
-            allow_writes=False,
-            response_schema=CodeReview
-        )
+    def review_workspace(
+        self,
+        objective: str,
+        validation_evidence: str = ""
+    ) -> CodeReview:
 
-        try:
+        if not objective.strip():
 
-            return CodeReview.model_validate_json(
-                response
+            raise ValueError(
+                "Review objective cannot be empty."
             )
 
-        except ValidationError as error:
+        if not {
+            "list_files",
+            "read_file"
+        }.issubset(self.config.allowed_tools):
 
-            raise InvalidReviewOutput(
-                "The reviewer returned an invalid code review."
-            ) from error
+            raise ValueError(
+                "Reviewer is not configured for "
+                "workspace inspection."
+            )
+
+        review = self._request_review({
+            "programming_objective": objective,
+            "inspection_mode": "workspace",
+            "validation_evidence": validation_evidence
+        })
+
+        inspected_file = any(
+            event["name"] == "read_file"
+            and event["success"]
+            for event in self.runner.tool_history
+        )
+
+        if review.approved and not inspected_file:
+
+            return CodeReview(
+                decision="incomplete",
+                summary=(
+                    "Approval was rejected because "
+                    "no workspace files were "
+                    "successfully inspected."
+                ),
+                findings=[],
+                validation_requirements=[
+                    "Read the relevant implementation "
+                    "files before issuing approval."
+                ]
+            )
+
+        return review
+
+
+def build_code_reviewer_registry(
+    workspace: WorkspaceManager
+) -> ToolRegistry:
+
+    registry = FilesystemToolRegistry(workspace)
+
+    return registry.restricted_to(
+        WORKSPACE_REVIEWER_CONFIG.allowed_tools
+    )
 
 
 def create_code_reviewer(
     client,
     model: str,
     tracker: UsageTracker,
-    budget: TaskBudget | None = None
+    budget: TaskBudget | None = None,
+    workspace: WorkspaceManager | None = None
 ) -> CodeReviewer:
 
     if model not in MODEL_PRICING:
@@ -101,10 +184,22 @@ def create_code_reviewer(
                 "Agent and budget must share a usage tracker."
             )
 
-    registry = ToolRegistry()
+    if workspace is None:
+
+        config = CODE_REVIEWER_CONFIG
+
+        registry = ToolRegistry()
+
+    else:
+
+        config = WORKSPACE_REVIEWER_CONFIG
+
+        registry = build_code_reviewer_registry(
+            workspace
+        )
 
     return CodeReviewer(
-        config=CODE_REVIEWER_CONFIG,
+        config=config,
         client=client,
         model=model,
         tracker=tracker,
