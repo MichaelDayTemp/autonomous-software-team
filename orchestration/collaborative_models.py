@@ -32,6 +32,30 @@ DevelopmentAction = Literal[
     "acceptance_repair"
 ]
 
+class ReviewInvocation(BaseModel):
+
+    number: int
+
+    outcome: Literal[
+        "approved",
+        "changes_requested",
+        "incomplete",
+        "error"
+    ] = "error"
+
+    review_record: ReviewRecord | None = None
+
+    error: str | None = None
+
+    api_requests: int = 0
+
+    tool_history: list[dict] = Field(
+        default_factory=list
+    )
+
+    api_retry_history: list[dict] = Field(
+        default_factory=list
+    )
 
 class CollaborativeAttempt(DevelopmentAttempt):
 
@@ -54,6 +78,14 @@ class CollaborativeAttempt(DevelopmentAttempt):
     )
 
     reviewer_tool_history: list[dict] = Field(
+        default_factory=list
+    )
+
+    developer_api_retry_history: list[dict] = Field(
+        default_factory=list
+    )
+
+    review_invocations: list[ReviewInvocation] = Field(
         default_factory=list
     )
 
@@ -83,6 +115,10 @@ class CollaborativeResult(BaseModel):
     duration_seconds: float
 
     final_workspace_digest: str | None = None
+
+    recovery_policy: dict = Field(
+        default_factory=dict
+    )
 
     @property
     def succeeded(self) -> bool:
@@ -151,4 +187,60 @@ class CollaborativeResult(BaseModel):
         return sum(
             attempt.action == "acceptance_repair"
             for attempt in self.attempts
+        )
+
+    @property
+    def review_invocation_count(self) -> int:
+
+        return sum(
+            len(attempt.review_invocations)
+            for attempt in self.attempts
+        )
+
+    @property
+    def review_retry_count(self) -> int:
+
+        return sum(
+            max(
+                0,
+                len(attempt.review_invocations) - 1
+            )
+            for attempt in self.attempts
+        )
+
+    @property
+    def api_failure_count(self) -> int:
+
+        return sum(
+            len(attempt.developer_api_retry_history)
+            + sum(
+                len(invocation.api_retry_history)
+                for invocation in
+                attempt.review_invocations
+            )
+            for attempt in self.attempts
+        )
+
+    @property
+    def api_retries_scheduled(self) -> int:
+
+        histories = []
+
+        for attempt in self.attempts:
+
+            histories.extend(
+                attempt.developer_api_retry_history
+            )
+
+            for invocation in (
+                attempt.review_invocations
+            ):
+
+                histories.extend(
+                    invocation.api_retry_history
+                )
+
+        return sum(
+            event["retry_scheduled"]
+            for event in histories
         )

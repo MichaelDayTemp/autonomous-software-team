@@ -11,7 +11,11 @@ from agents.agent_profiles import (
     WORKSPACE_REVIEWER_CONFIG
 )
 
-from agents.agent_runner import AgentStepLimitExceeded
+from agents.agent_runner import (
+    AgentStepLimitExceeded,
+    IncompleteAgentResponse,
+    EmptyAgentResponse
+)
 
 from agents.code_reviewer import (
     CodeReviewer,
@@ -58,8 +62,13 @@ from orchestration.collaborative_models import (
     CollaborativeAttempt,
     CollaborativeResult,
     CollaborativeStatus,
-    DevelopmentAction
+    DevelopmentAction,
+    ReviewInvocation
 )
+
+from dataclasses import asdict
+
+from orchestration.recovery import RecoveryPolicy
 
 
 def validate_acceptance_evaluation(
@@ -150,7 +159,9 @@ class CollaborativeDevelopmentController:
         reviewer: CodeReviewer,
         evaluator: AcceptanceEvaluator,
         workspace: WorkspaceManager,
-        budget: TaskBudget
+        budget: TaskBudget,
+        *,
+        recovery_policy: RecoveryPolicy | None = None
     ):
 
         agents = (
@@ -231,7 +242,20 @@ class CollaborativeDevelopmentController:
 
         self.tracker = budget.tracker
 
+        self.recovery_policy = (
+            recovery_policy
+            if recovery_policy is not None
+            else RecoveryPolicy()
+        )
+
+        for agent in agents:
+
+            agent.runner.api_retry_policy = (
+                self.recovery_policy.api_retry
+            )
+
         self._used = False
+
 
     def _resource_snapshot(self) -> dict:
 
@@ -317,6 +341,7 @@ class CollaborativeDevelopmentController:
         # Prevent previous tool activity from being
         # associated with an unsuccessful new invocation.
         agent.runner.tool_history.clear()
+        agent.runner.api_retry_history.clear()
 
         try:
 
@@ -361,6 +386,10 @@ class CollaborativeDevelopmentController:
                 agent.runner.tool_history
             )
 
+            attempt.developer_api_retry_history = deepcopy(
+                agent.runner.api_retry_history
+            )
+
     def _execute_review(
         self,
         attempt: CollaborativeAttempt,
@@ -377,47 +406,220 @@ class CollaborativeDevelopmentController:
             workspace=self.workspace
         )
 
+        expected_digest = (
+            attempt.workspace_digest
+        )
+
         if (
             attempt.review_request.workspace_digest
-            != attempt.workspace_digest
+            != expected_digest
         ):
 
             raise StaleReviewError(
                 "Workspace changed before review request."
             )
 
-        self.reviewer.runner.tool_history.clear()
+        max_invocations = (
+            self.recovery_policy.max_review_retries
+            + 1
+        )
 
-        try:
+        runner = self.reviewer.runner
 
-            attempt.review_record = execute_review(
-                reviewer=self.reviewer,
-                workspace=self.workspace,
-                request=attempt.review_request
-            )
+        recoverable_errors = (
+            InvalidReviewOutput,
+            AgentStepLimitExceeded,
+            IncompleteAgentResponse,
+            EmptyAgentResponse
+        )
 
-        finally:
-
-            attempt.reviewer_tool_history = deepcopy(
-                self.reviewer.runner.tool_history
-            )
-
-        record = attempt.review_record
-
-        if (
-            record.task_id != suite.task_id
-            or record.review_round != attempt.number
-            or record.workspace_digest != attempt.workspace_digest
+        for invocation_number in range(
+            1,
+            max_invocations + 1
         ):
 
-            raise InfrastructureFailure(
-                "Review record does not match "
-                "the current development attempt."
+            self.budget.check()
+
+            if (
+                self.budget.api_requests
+                >= self.budget.limits.max_api_requests
+            ):
+
+                raise BudgetExceeded(
+                    "api_requests"
+                )
+
+            if (
+                workspace_digest(self.workspace)
+                != expected_digest
+            ):
+
+                raise StaleReviewError(
+                    "Workspace changed before "
+                    "review invocation."
+                )
+
+            # Each invocation must establish its own
+            # implementation inspection evidence.
+
+            runner.tool_history.clear()
+
+            runner.api_retry_history.clear()
+
+            attempt.review_record = None
+
+            invocation = ReviewInvocation(
+                number=invocation_number
             )
 
-        print(
-            f"[Review] {record.review.decision}"
-        )
+            requests_before = (
+                self.budget.api_requests
+            )
+
+            print(
+                f"[Review invocation "
+                f"{invocation_number}/"
+                f"{max_invocations}]"
+            )
+
+            try:
+
+                record = execute_review(
+                    reviewer=self.reviewer,
+                    workspace=self.workspace,
+                    request=attempt.review_request
+                )
+
+                if (
+                    record.task_id != suite.task_id
+                    or record.review_round
+                    != attempt.number
+                    or record.workspace_digest
+                    != expected_digest
+                ):
+
+                    raise InfrastructureFailure(
+                        "Review record does not "
+                        "match the current attempt."
+                    )
+
+                invocation.review_record = (
+                    record
+                )
+
+                invocation.outcome = (
+                    record.review.decision
+                )
+
+                attempt.review_record = record
+
+            except recoverable_errors as error:
+
+                invocation.error = (
+                    type(error).__name__
+                )
+
+                print(
+                    "[Recoverable review failure] "
+                    f"{invocation.error}"
+                )
+
+                if (
+                    invocation_number
+                    == max_invocations
+                ):
+
+                    raise
+
+            except Exception as error:
+
+                # Record unexpected or permanent
+                # failures, but never retry them.
+
+                invocation.error = (
+                    type(error).__name__
+                )
+
+                raise
+
+            finally:
+
+                invocation.api_requests = (
+                    self.budget.api_requests
+                    - requests_before
+                )
+
+                invocation.tool_history = deepcopy(
+                    runner.tool_history
+                )
+
+                invocation.api_retry_history = (
+                    deepcopy(
+                        runner.api_retry_history
+                    )
+                )
+
+                attempt.reviewer_tool_history = (
+                    deepcopy(
+                        runner.tool_history
+                    )
+                )
+
+                attempt.review_invocations.append(
+                    invocation
+                )
+
+                # Check integrity even when the
+                # reviewer raises an exception.
+
+                if (
+                    workspace_digest(self.workspace)
+                    != expected_digest
+                ):
+
+                    attempt.review_record = None
+
+                    invocation.outcome = "error"
+
+                    invocation.error = (
+                        "StaleReviewError"
+                    )
+
+                    raise StaleReviewError(
+                        "Workspace changed during "
+                        "review invocation."
+                    )
+
+            if attempt.review_record is not None:
+
+                decision = (
+                    attempt.review_record
+                    .review.decision
+                )
+
+                print(
+                    f"[Review] {decision}"
+                )
+
+                if decision != "incomplete":
+
+                    return
+
+            if (
+                invocation_number
+                == max_invocations
+            ):
+
+                # Preserve a final incomplete review.
+                # The main controller will terminate
+                # as review_incomplete.
+
+                return
+
+            print(
+                "[Recovery] Starting a fresh "
+                "independent review."
+            )
 
 
     def _execute_acceptance(
@@ -564,7 +766,10 @@ class CollaborativeDevelopmentController:
                 reason=reason,
                 attempts=attempts.copy(),
                 final_workspace_digest=final_digest,
-                **self._resource_delta(run_start)
+                **self._resource_delta(run_start),
+                recovery_policy=asdict(
+                    self.recovery_policy
+                ),
             )
 
             if status == "succeeded" and not result.succeeded:
@@ -836,6 +1041,22 @@ class CollaborativeDevelopmentController:
                 )
 
             finally:
+
+                if attempt.workspace_digest is None:
+
+                    try:
+
+                        attempt.workspace_digest = (
+                            workspace_digest(
+                                self.workspace
+                            )
+                        )
+
+                    except (ValueError, OSError):
+
+                        # Do not conceal the original failure
+                        # if the workspace cannot be inspected.
+                        pass
 
                 self._record_attempt_usage(
                     attempt,
