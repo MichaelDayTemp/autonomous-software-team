@@ -1,6 +1,8 @@
 import json
 import os
 
+from core.review_schemas import CodeReview
+
 from pathlib import Path
 from tempfile import mkdtemp
 
@@ -57,6 +59,26 @@ def print_result(result):
     print(f"Development attempts: {result.attempt_count}")
 
     print(f"Completed reviews: {result.review_count}")
+
+    print(
+        "Reviewer invocations:",
+        result.review_invocation_count
+    )
+
+    print(
+        "Reviewer retries:",
+        result.review_retry_count
+    )
+
+    print(
+        "API failures:",
+        result.api_failure_count
+    )
+
+    print(
+        "API retries scheduled:",
+        result.api_retries_scheduled
+    )
 
     print(
         f"Review-based revisions: "
@@ -167,7 +189,14 @@ def print_result(result):
     )
 
 
-def main():
+def main(
+    *,
+    objective=OBJECTIVE,
+    suite_factory=build_acceptance_suite,
+    recovery_policy=None,
+    inject_incomplete=False,
+    directory_prefix="collaborative_demo_"
+):
 
     project_root = (
         Path(__file__).resolve().parent.parent
@@ -221,7 +250,7 @@ def main():
 
     task_directory = Path(
         mkdtemp(
-            prefix="collaborative_demo_",
+            prefix=directory_prefix,
             dir=workspace_parent
         )
     )
@@ -253,7 +282,7 @@ def main():
         executor
     )
 
-    suite = build_acceptance_suite()
+    suite = suite_factory()
 
     try:
 
@@ -289,17 +318,71 @@ def main():
                 budget=budget
             )
 
+            if inject_incomplete:
+
+                if (
+                    recovery_policy is None
+                    or recovery_policy.max_review_retries < 1
+                ):
+
+                    raise ValueError(
+                        "Injected review failure requires "
+                        "review recovery to be enabled."
+                    )
+
+                original_review = reviewer.review_workspace
+
+                injection_pending = True
+
+                def review_with_injected_failure(
+                    *args,
+                    **kwargs
+                ):
+
+                    nonlocal injection_pending
+
+                    if injection_pending:
+
+                        injection_pending = False
+
+                        print(
+                            "[Fault injection] Simulating "
+                            "one incomplete review."
+                        )
+
+                        return CodeReview(
+                            decision="incomplete",
+                            summary=(
+                                "Host-injected incomplete review "
+                                "for reliability verification."
+                            ),
+                            findings=[],
+                            validation_requirements=[
+                                "Perform an independent review."
+                            ]
+                        )
+
+                    return original_review(
+                        *args,
+                        **kwargs
+                    )
+
+                reviewer.review_workspace = (
+                    review_with_injected_failure
+                )
+
             controller = CollaborativeDevelopmentController(
                 developer=developer,
                 revision_developer=revision_developer,
                 reviewer=reviewer,
                 evaluator=evaluator,
                 workspace=workspace,
-                budget=budget
+                budget=budget,
+                recovery_policy=recovery_policy
             )
 
             result = controller.run(
-                objective=OBJECTIVE,
+                objective=objective,
                 suite=suite,
                 allow_writes=True
             )
@@ -346,6 +429,17 @@ def main():
         print(f"Development result: {result_path}")
 
         print(f"Usage summary: {usage_path}")
+
+        if inject_incomplete:
+
+            if result.review_retry_count < 1:
+
+                print(
+                    "Expected review recovery "
+                    "was not observed."
+                )
+
+                return 1
 
         return 0 if result.succeeded else 1
 
