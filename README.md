@@ -43,7 +43,7 @@ The intended system consists of several specialized agents:
 | Architect | System design, API specifications, and architectural decisions | Planned |
 | Backend Developer | Autonomous implementation, testing, and debugging | Implemented |
 | QA Tester | Independent testing and defect identification | Planned |
-| Code Reviewer | Code quality, correctness, and maintainability review | Planned |
+| Code Reviewer | Code quality, correctness, and maintainability review | Implemented (Standalone Review) |
 | Frontend Developer | User interface implementation | Optional |
 
 Rather than relying on a pre-existing multi-agent orchestration framework, the project implements its own agent execution, tool authorization, workspace management, sandboxing, resource accounting, and orchestration infrastructure.
@@ -52,7 +52,7 @@ This approach provides greater control over experimental variables and organizat
 
 ## Current Development Status
 
-**Phase 1, Step 3: In Progress (3.1 Complete)**
+**Phase 1, Step 3: In Progress (3.2 Complete)**
 
 The project currently provides a functional product manager agent and an autonomous backend developer capable of:
 
@@ -65,6 +65,18 @@ The project currently provides a functional product manager agent and an autonom
 - Enforcing cumulative execution and expenditure thresholds.
 - Recording structured development histories.
 - Conducting reproducible experimental benchmarks.
+
+As of 3.2, The framework now includes an independent code reviewer
+agent capable of evaluating supplied implementation
+evidence and generating validated, actionable code
+reviews.
+
+The shared agent infrastructure supports optional
+structured LLM outputs while maintaining compatibility
+with existing autonomous development workflows.
+
+Direct workspace inspection and collaborative
+developer–reviewer revision are currently under development.
 
 The next development milestone introduces additional specialized agents and multi-agent coordination.
 
@@ -440,6 +452,31 @@ controller are currently under development.
 
 Recorded metrics include correctness, evaluation coverage, recovery effectiveness, latency, token consumption, API expenditure, sandbox executions, and termination reasons.
 
+
+### 11. Independent Code Reviewer Agent
+
+The code reviewer provides independent reasoning-based
+assessment of software implementations.
+
+Implemented capabilities include:
+
+- Specialized code review instructions and responsibilities.
+- Structured LLM response generation.
+- Local structural and semantic response validation.
+- Identification of blocking defects and advisory findings.
+- Explicit incomplete review decisions.
+- Deterministic handling of missing implementation evidence.
+- Safe rejection of malformed review outputs.
+- Agent-specific token usage and API expenditure tracking.
+- Compatibility with shared resource budgets.
+
+The reviewer currently evaluates implementation evidence
+provided by the host program and operates without
+filesystem or execution permissions.
+
+Review approval does not replace independent acceptance
+evaluation.
+
 ## Repository Structure
 
 ```text
@@ -450,13 +487,15 @@ autonomous-software-team/
 │   ├── agent_config.py
 │   ├── agent_profiles.py
 │   ├── agent_runner.py
-│   └── backend_developer.py
+│   ├── backend_developer.py
+|   └── code_reviewer.py  
 │
 ├── core/
 │   ├── conversation_state.py
 │   ├── schemas.py
 │   ├── storage.py
 │   ├── ticket_manager.py
+|   ├── review_schemas.py
 │   └── usage_tracker.py
 |     
 │
@@ -465,7 +504,6 @@ autonomous-software-team/
 │   ├── ticket_tools.py
 │   ├── filesystem_tools.py
 │   ├── execution_tools.py
-│   ├── review_models.py
 │   └── testing_tools.py
 │
 ├── sandbox/
@@ -496,6 +534,7 @@ autonomous-software-team/
 │   ├── workspace_demo.py
 │   ├── execution_demo.py
 │   ├── testing_demo.py
+|   ├── code_reviewer_demo.py
 │   ├── backend_developer_demo.py
 │   └── autonomous_development_demo.py
 │
@@ -673,6 +712,21 @@ Demonstrates autonomous implementation and testing of a Python programming objec
 ```bash
 python -m demos.autonomous_development_demo
 ```
+
+### Independent Code Reviewer Demonstration
+
+```bash
+python -m demos.code_reviewer_demo
+```
+
+Demonstrates independent code review across defective,
+correct, and insufficient-evidence implementations.
+
+The demonstration verifies structured review generation,
+semantic response validation, review decisions, and
+agent-specific resource accounting.
+
+Live demonstrations incur OpenAI API charges.
 
 Demonstrates the complete bounded autonomous development workflow, including:
 
@@ -956,7 +1010,7 @@ The current system does not implement additional budget-aware API retries, Docke
 #### Step 3 — Multi-Agent Feedback Loop
 
 - [x] 3.1 — Structured code review schemas and contracts
-- [ ] 3.2 — Independent code reviewer agent
+- [x] 3.2 — Independent code reviewer agent
 - [ ] 3.3 — Read-only reviewer tools and permissions
 - [ ] 3.4 — Developer–reviewer communication
 - [ ] 3.5 — Collaborative revision controller
@@ -1025,10 +1079,19 @@ Experimental comparisons will evaluate correctness, cost, latency, coordination 
 - Resource thresholds are not strict billing or wall-clock guarantees.
 - Workspace restrictions assume a controlled host environment.
 - Docker isolation is intended for controlled educational workloads and is not a production-grade hostile-code execution sandbox.
+- The code reviewer currently evaluates implementation
+  evidence supplied by the host program.
+- Direct reviewer workspace inspection is not yet supported.
+- Developer–reviewer communication and collaborative
+  revision are not yet automated.
+- Independent code review has not yet been comparatively
+  benchmarked against single-agent development.
+- Review findings may contain reasoning errors despite
+  satisfying structured response validation.
 
 ## Development Logs
 
-Development progress, engineering decisions, implementation trade-offs, testing results, and experimental observations are documented in the [development_log/](development_log/) directory.
+Development progress, engineering decisions, implementation trade-offs, testing results, and experimental observations are documented in the [Phase 1 — Step 3.2: Independent Code Reviewer Agent](Session12.md) directory.
 
 Each development milestone records:
 
