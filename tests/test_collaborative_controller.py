@@ -5,6 +5,23 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+
+from openai import OpenAIError
+
+from agents.agent_runner import (
+    IncompleteAgentResponse
+)
+
+from orchestration.recovery import RecoveryPolicy
+
+from orchestration.development_controller import (
+    workspace_digest
+)
+
+from sandbox.docker_executor import (
+    InfrastructureFailure
+)
+
 from agents.agent_profiles import (
     BACKEND_DEVELOPER_CONFIG,
     REVIEW_REVISION_DEVELOPER_CONFIG,
@@ -220,7 +237,9 @@ class TestCollaborativeController(unittest.TestCase):
         agent.runner = SimpleNamespace(
             budget=self.budget,
             tracker=self.tracker,
-            tool_history=[]
+            tool_history=[],
+            api_retry_history=[],
+            api_retry_policy=None
         )
 
         return agent
@@ -238,7 +257,10 @@ class TestCollaborativeController(unittest.TestCase):
 
         return execute
 
-    def create_controller(self):
+    def create_controller(
+        self,
+        recovery_policy=None
+    ):
 
         return CollaborativeDevelopmentController(
             developer=self.developer,
@@ -246,7 +268,25 @@ class TestCollaborativeController(unittest.TestCase):
             reviewer=self.reviewer,
             evaluator=self.evaluator,
             workspace=self.workspace,
-            budget=self.budget
+            budget=self.budget,
+            recovery_policy=recovery_policy
+        )
+
+    def run_with_recovery(
+        self,
+        max_review_retries=2
+    ):
+
+        controller = self.create_controller(
+            recovery_policy=RecoveryPolicy(
+                max_review_retries=max_review_retries
+            )
+        )
+
+        return controller.run(
+            objective=OBJECTIVE,
+            suite=self.suite,
+            allow_writes=True
         )
 
     def run_controller(self):
@@ -887,6 +927,473 @@ class TestCollaborativeController(unittest.TestCase):
         self.assertEqual(
             len(attempt.reviewer_tool_history),
             1
+        )
+
+
+    def test_recover_from_incomplete_review(self):
+
+        self.reviewer.review_workspace.side_effect = [
+            incomplete_review(),
+            approved_review()
+        ]
+
+        result = self.run_with_recovery()
+
+        self.assertTrue(result.succeeded)
+
+        self.assertEqual(
+            result.attempt_count,
+            1
+        )
+
+        self.assertEqual(
+            result.review_invocation_count,
+            2
+        )
+
+        self.assertEqual(
+            result.review_retry_count,
+            1
+        )
+
+        self.assertEqual(
+            [
+                invocation.outcome
+                for invocation in
+                result.attempts[0].review_invocations
+            ],
+            [
+                "incomplete",
+                "approved"
+            ]
+        )
+
+        self.developer.run.assert_called_once()
+
+        self.revision_developer.run.assert_not_called()
+
+        self.evaluator.evaluate.assert_called_once()
+
+    def test_recover_from_invalid_review_output(self):
+
+        self.reviewer.review_workspace.side_effect = [
+            InvalidReviewOutput("Malformed review."),
+            approved_review()
+        ]
+
+        result = self.run_with_recovery()
+
+        self.assertTrue(result.succeeded)
+
+        self.assertEqual(
+            result.review_retry_count,
+            1
+        )
+
+        failed_invocation = (
+            result.attempts[0]
+            .review_invocations[0]
+        )
+
+        self.assertEqual(
+            failed_invocation.error,
+            "InvalidReviewOutput"
+        )
+
+        self.assertIsNone(
+            failed_invocation.review_record
+        )
+
+    def test_recover_from_reviewer_step_limit(self):
+
+        self.reviewer.review_workspace.side_effect = [
+            AgentStepLimitExceeded(
+                "Review step allowance exhausted."
+            ),
+            approved_review()
+        ]
+
+        result = self.run_with_recovery()
+
+        self.assertTrue(result.succeeded)
+
+        self.assertEqual(
+            result.review_invocation_count,
+            2
+        )
+
+        self.assertEqual(
+            result.attempts[0]
+            .review_invocations[0].error,
+            "AgentStepLimitExceeded"
+        )
+
+    def test_incomplete_review_recovery_exhaustion(self):
+
+        self.reviewer.review_workspace.return_value = (
+            incomplete_review()
+        )
+
+        result = self.run_with_recovery(
+            max_review_retries=2
+        )
+
+        self.assertFalse(result.succeeded)
+
+        self.assertEqual(
+            result.status,
+            "review_incomplete"
+        )
+
+        self.assertEqual(
+            result.review_invocation_count,
+            3
+        )
+
+        self.evaluator.evaluate.assert_not_called()
+
+        self.revision_developer.run.assert_not_called()
+
+    def test_invalid_review_recovery_exhaustion(self):
+
+        self.reviewer.review_workspace.side_effect = (
+            InvalidReviewOutput(
+                "Persistent invalid response."
+            )
+        )
+
+        result = self.run_with_recovery(
+            max_review_retries=1
+        )
+
+        self.assertFalse(result.succeeded)
+
+        self.assertEqual(
+            result.status,
+            "agent_error"
+        )
+
+        self.assertEqual(
+            result.review_invocation_count,
+            2
+        )
+
+        self.evaluator.evaluate.assert_not_called()
+
+    def test_permanent_review_error_is_not_retried(self):
+
+        self.reviewer.review_workspace.side_effect = (
+            OpenAIError(
+                "Nonrecoverable API failure."
+            )
+        )
+
+        result = self.run_with_recovery()
+
+        self.assertEqual(
+            result.status,
+            "agent_error"
+        )
+
+        self.assertEqual(
+            result.review_invocation_count,
+            1
+        )
+
+        self.reviewer.review_workspace.assert_called_once()
+
+    def test_api_budget_exhaustion_during_recovery(self):
+
+        self.set_limits(
+            max_api_requests=1
+        )
+
+        def review(**kwargs):
+
+            self.budget.before_api_request()
+
+            return incomplete_review()
+
+        self.reviewer.review_workspace.side_effect = (
+            review
+        )
+
+        result = self.run_with_recovery()
+
+        self.assertFalse(result.succeeded)
+
+        self.assertEqual(
+            result.status,
+            "budget_exhausted"
+        )
+
+        self.assertEqual(
+            result.api_requests,
+            1
+        )
+
+        self.assertEqual(
+            result.review_invocation_count,
+            1
+        )
+
+        self.evaluator.evaluate.assert_not_called()
+
+    def test_workspace_changes_during_failed_review(self):
+
+        def failed_review(**kwargs):
+
+            self.workspace.write_file(
+                "solution.py",
+                DEFECTIVE_SOURCE
+            )
+
+            raise InvalidReviewOutput(
+                "Review interrupted."
+            )
+
+        self.reviewer.review_workspace.side_effect = (
+            failed_review
+        )
+
+        result = self.run_with_recovery()
+
+        self.assertFalse(result.succeeded)
+
+        self.assertEqual(
+            result.status,
+            "infrastructure_error"
+        )
+
+        self.assertEqual(
+            result.review_invocation_count,
+            1
+        )
+
+        self.assertEqual(
+            result.attempts[0]
+            .review_invocations[0].error,
+            "StaleReviewError"
+        )
+
+        self.evaluator.evaluate.assert_not_called()
+
+    def test_interrupted_developer_is_not_restarted(self):
+
+        def interrupted_developer(**kwargs):
+
+            self.workspace.write_file(
+                "solution.py",
+                DEFECTIVE_SOURCE
+            )
+
+            self.developer.runner.tool_history.append({
+                "name": "write_file",
+                "success": True,
+                "path": "solution.py"
+            })
+
+            self.developer.runner.api_retry_history.append({
+                "error_type": "APIConnectionError",
+                "retry_scheduled": False
+            })
+
+            raise OpenAIError(
+                "Request recovery exhausted."
+            )
+
+        self.developer.run.side_effect = (
+            interrupted_developer
+        )
+
+        result = self.run_with_recovery()
+
+        self.assertEqual(
+            result.status,
+            "agent_error"
+        )
+
+        self.assertFalse(result.succeeded)
+
+        self.developer.run.assert_called_once()
+
+        self.reviewer.review_workspace.assert_not_called()
+
+        self.evaluator.evaluate.assert_not_called()
+
+        attempt = result.attempts[0]
+
+        self.assertEqual(
+            attempt.workspace_digest,
+            workspace_digest(self.workspace)
+        )
+
+        self.assertEqual(
+            len(attempt.developer_tool_history),
+            1
+        )
+
+        self.assertEqual(
+            result.api_failure_count,
+            1
+        )
+
+        self.assertTrue(
+            self.workspace
+            .root.joinpath("solution.py")
+            .exists()
+        )
+
+    def test_acceptance_infrastructure_failure_is_not_retried(self):
+
+        self.evaluator.evaluate.side_effect = (
+            InfrastructureFailure(
+                "Docker infrastructure unavailable."
+            )
+        )
+
+        result = self.run_with_recovery()
+
+        self.assertEqual(
+            result.status,
+            "infrastructure_error"
+        )
+
+        self.assertFalse(result.succeeded)
+
+        self.evaluator.evaluate.assert_called_once()
+
+        self.revision_developer.run.assert_not_called()
+
+        self.developer.run.assert_called_once()
+
+    def test_duration_exhaustion_during_recovery(self):
+
+        self.set_limits(
+            max_duration_seconds=10
+        )
+
+        def review(**kwargs):
+
+            self.budget._clock = (
+                lambda: self.budget._started + 11
+            )
+
+            return incomplete_review()
+
+        self.reviewer.review_workspace.side_effect = (
+            review
+        )
+
+        result = self.run_with_recovery()
+
+        self.assertEqual(
+            result.status,
+            "budget_exhausted"
+        )
+
+        self.assertFalse(result.succeeded)
+
+        self.reviewer.review_workspace.assert_called_once()
+
+    def test_cost_exhaustion_during_recovery(self):
+
+        self.set_limits(
+            max_estimated_cost_usd=0.000001
+        )
+
+        def review(**kwargs):
+
+            self.tracker.record(
+                model=MODEL,
+                input_tokens=10000,
+                output_tokens=10000,
+                agent_name="code_reviewer"
+            )
+
+            return incomplete_review()
+
+        self.reviewer.review_workspace.side_effect = (
+            review
+        )
+
+        result = self.run_with_recovery()
+
+        self.assertEqual(
+            result.status,
+            "budget_exhausted"
+        )
+
+        self.assertFalse(result.succeeded)
+
+        self.reviewer.review_workspace.assert_called_once()
+
+    def test_acceptance_repair_does_not_expose_hidden_cases(self):
+
+        self.set_limits(
+            max_attempts=2
+        )
+
+        suite_data = self.suite.model_dump()
+
+        suite_data["cases"][0].update({
+            "id": "SECRET_CASE_IDENTIFIER",
+            "args": ["SECRET_INPUT"],
+            "expected": "SECRET_EXPECTED"
+        })
+
+        self.suite = AcceptanceSuite.model_validate(
+            suite_data
+        )
+
+        evaluation = make_evaluation(False)
+
+        evaluation.results[0].case_id = (
+            "SECRET_CASE_IDENTIFIER"
+        )
+
+        evaluation.results[0].actual = (
+            "SECRET_ACTUAL"
+        )
+
+        evaluation.results[0].execution.stdout = (
+            "SECRET_EXECUTION_OUTPUT"
+        )
+
+        self.evaluator.evaluate.return_value = (
+            evaluation
+        )
+
+        result = self.run_with_recovery()
+
+        self.assertFalse(result.succeeded)
+
+        self.assertEqual(
+            self.developer.run.call_count,
+            2
+        )
+
+        repair_objective = (
+            self.developer.run.call_args
+            .kwargs["objective"]
+        )
+
+        for secret in (
+            "SECRET_CASE_IDENTIFIER",
+            "SECRET_INPUT",
+            "SECRET_EXPECTED",
+            "SECRET_ACTUAL",
+            "SECRET_EXECUTION_OUTPUT"
+        ):
+
+            self.assertNotIn(
+                secret,
+                repair_objective
+            )
+
+        self.assertIn(
+            "Independent evaluation feedback",
+            repair_objective
         )
 
 
