@@ -43,7 +43,7 @@ The intended system consists of several specialized agents:
 | Architect | System design, API specifications, and architectural decisions | Planned |
 | Backend Developer | Autonomous implementation, testing, and debugging | Implemented |
 | QA Tester | Independent testing and defect identification | Planned |
-| Code Reviewer | Code quality, correctness, and maintainability review | Implemented (Standalone Review) |
+| Code Reviewer | Code quality, correctness, and maintainability review | Implemented (read-only workspace inspection) |
 | Frontend Developer | User interface implementation | Optional |
 
 Rather than relying on a pre-existing multi-agent orchestration framework, the project implements its own agent execution, tool authorization, workspace management, sandboxing, resource accounting, and orchestration infrastructure.
@@ -52,7 +52,7 @@ This approach provides greater control over experimental variables and organizat
 
 ## Current Development Status
 
-**Phase 1, Step 3: In Progress (3.2 Complete)**
+**Phase 1, Step 3: In Progress (3.3 Complete)**
 
 The project currently provides a functional product manager agent and an autonomous backend developer capable of:
 
@@ -66,19 +66,22 @@ The project currently provides a functional product manager agent and an autonom
 - Recording structured development histories.
 - Conducting reproducible experimental benchmarks.
 
-As of 3.2, The framework now includes an independent code reviewer
-agent capable of evaluating supplied implementation
-evidence and generating validated, actionable code
-reviews.
+As of 3.3, The independent code reviewer now supports autonomous
+workspace inspection through restricted filesystem tools.
 
-The shared agent infrastructure supports optional
-structured LLM outputs while maintaining compatibility
-with existing autonomous development workflows.
+The reviewer independently retrieves implementation
+files and developer-generated tests while operating
+without modification or execution permissions.
 
-Direct workspace inspection and collaborative
-developer–reviewer revision are currently under development.
+Workspace-based approval requires successful file
+inspection, and actual tool execution activity is
+recorded by the shared agent infrastructure.
 
-The next development milestone introduces additional specialized agents and multi-agent coordination.
+Automatic developer–reviewer communication and
+collaborative revision remain under development.
+
+
+
 
 ## Experimental Results
 
@@ -477,6 +480,55 @@ filesystem or execution permissions.
 Review approval does not replace independent acceptance
 evaluation.
 
+The independent code reviewer can autonomously inspect
+software implementations within an assigned workspace.
+
+Implemented capabilities include:
+
+- Autonomous file and directory discovery.
+- Restricted source code retrieval.
+- Developer-generated test inspection.
+- Agent-specific tool allowlists.
+- Read-only reviewer permissions.
+- Invocation-specific tool execution histories.
+- Deterministic minimum inspection requirements
+  for review approval.
+- Bounded multi-turn reviewer execution.
+- Shared resource accounting.
+
+The reviewer cannot modify implementation files,
+execute generated software, or access trusted acceptance
+data stored outside its assigned workspace.
+
+Both standalone evidence-based review and autonomous
+workspace-based review are supported.
+
+### Reviewer Authorization
+
+The code reviewer operates under a least-privilege
+authorization policy.
+
+| Tool | Backend Developer | Code Reviewer |
+|---|---|---|
+| list_files | Allowed | Allowed |
+| read_file | Allowed | Allowed |
+| write_file | Allowed | Denied |
+| run_python | Allowed | Denied |
+| run_tests | Allowed | Denied |
+
+Reviewer tool access is enforced by the host-controlled
+tool registry and agent configuration.
+
+Existing filesystem restrictions prevent unauthorized
+path traversal and access through prohibited filesystem
+links.
+
+Trusted acceptance suites remain outside agent workspaces.
+
+Reviewer approval requires successful file inspection
+and does not override trusted independent acceptance
+evaluation.
+
 ## Repository Structure
 
 ```text
@@ -535,6 +587,7 @@ autonomous-software-team/
 │   ├── execution_demo.py
 │   ├── testing_demo.py
 |   ├── code_reviewer_demo.py
+|   ├── workspace_reviewer_demo.py
 │   ├── backend_developer_demo.py
 │   └── autonomous_development_demo.py
 │
@@ -713,33 +766,22 @@ Demonstrates autonomous implementation and testing of a Python programming objec
 python -m demos.autonomous_development_demo
 ```
 
-### Independent Code Reviewer Demonstration
+### Autonomous Workspace Reviewer Demonstration
 
 ```bash
-python -m demos.code_reviewer_demo
+python -m demos.workspace_reviewer_demo
 ```
 
-Demonstrates independent code review across defective,
-correct, and insufficient-evidence implementations.
+Demonstrates autonomous code review through restricted
+workspace inspection tools.
 
-The demonstration verifies structured review generation,
-semantic response validation, review decisions, and
-agent-specific resource accounting.
+The demonstration evaluates defective and corrected
+implementations, verifies actual source file retrieval,
+records reviewer tool activity, and checks that workspace
+file paths and contents remain unchanged.
 
 Live demonstrations incur OpenAI API charges.
 
-Demonstrates the complete bounded autonomous development workflow, including:
-
-- Programming objective interpretation.
-- Workspace initialization.
-- Autonomous implementation.
-- Developer-generated testing.
-- Independent acceptance evaluation.
-- Conditional autonomous repair.
-- Resource accounting.
-- Structured development result generation.
-
-Live agent demonstrations incur OpenAI API charges.
 
 ## Running Benchmarks
 
@@ -1011,7 +1053,7 @@ The current system does not implement additional budget-aware API retries, Docke
 
 - [x] 3.1 — Structured code review schemas and contracts
 - [x] 3.2 — Independent code reviewer agent
-- [ ] 3.3 — Read-only reviewer tools and permissions
+- [x] 3.3 — Read-only reviewer tools and permissions
 - [ ] 3.4 — Developer–reviewer communication
 - [ ] 3.5 — Collaborative revision controller
 - [ ] 3.6 — Multi-agent testing and failure recovery
@@ -1079,19 +1121,20 @@ Experimental comparisons will evaluate correctness, cost, latency, coordination 
 - Resource thresholds are not strict billing or wall-clock guarantees.
 - Workspace restrictions assume a controlled host environment.
 - Docker isolation is intended for controlled educational workloads and is not a production-grade hostile-code execution sandbox.
-- The code reviewer currently evaluates implementation
-  evidence supplied by the host program.
-- Direct reviewer workspace inspection is not yet supported.
-- Developer–reviewer communication and collaborative
-  revision are not yet automated.
+- The reviewer performs read-only static inspection
+  and cannot independently execute tests.
+- Minimum inspection requirements do not guarantee
+  comprehensive review coverage.
+- Revision-specific review integrity is not yet enforced
+  through collaborative orchestration.
+- Developer–reviewer communication and revision
+  workflows are not yet automated.
 - Independent code review has not yet been comparatively
   benchmarked against single-agent development.
-- Review findings may contain reasoning errors despite
-  satisfying structured response validation.
 
 ## Development Logs
 
-Development progress, engineering decisions, implementation trade-offs, testing results, and experimental observations are documented in the [Phase 1 — Step 3.2: Independent Code Reviewer Agent](Session12.md) directory.
+Development progress, engineering decisions, implementation trade-offs, testing results, and experimental observations are documented in the development_log directory.
 
 Each development milestone records:
 
@@ -1105,7 +1148,7 @@ Each development milestone records:
 
 The most recent completed milestone is:
 
-[Phase 1 — Step 2.7: Single-Agent Integration Testing and Evaluation](development_log/2.7-single-agent-evaluation.md)
+[Phase 1 — Step 3.3: Read-Only Reviewer Tools and Permissions](development_log/Session13.md)
 
 ## Project Philosophy
 

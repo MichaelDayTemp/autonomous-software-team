@@ -25,6 +25,7 @@ class AgentRunner:
         self.tracker = tracker
         self.registry = registry
         self.budget = budget
+        self.tool_history: list[dict] = []
 
     def run(
         self,
@@ -35,6 +36,8 @@ class AgentRunner:
         allow_writes: bool = False,
         response_schema: type[BaseModel] | None = None
     ) -> str:
+
+        self.tool_history.clear()
 
         if max_steps < 1:
             raise ValueError(
@@ -153,6 +156,34 @@ class AgentRunner:
                     arguments=call.arguments,
                     allow_writes=allow_writes
                 )
+
+                event = {
+                    "name": call.name,
+                    "call_id": call.call_id,
+                    "success": result["success"]
+                }
+
+                if result["success"]:
+
+                    payload = result.get("result")
+
+                    if isinstance(payload, dict):
+
+                        path = payload.get("path")
+
+                        if isinstance(path, str):
+
+                            event["path"] = path
+
+                        size_bytes = payload.get("size_bytes")
+
+                        if type(size_bytes) is int:
+
+                            event["size_bytes"] = size_bytes
+
+                self.tool_history.append(event)
+
+                
 
                 print(
                     f"[Tool result] "
